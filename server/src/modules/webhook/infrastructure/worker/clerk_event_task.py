@@ -1,6 +1,6 @@
 from typing import Annotated
 
-from taskiq import TaskiqDepends
+from taskiq import TaskiqDepends, Context
 
 from config.taskiq import broker
 from container.worker.webhook_worker_uow import WebhookWorkerUnitOfWork
@@ -24,10 +24,11 @@ logger = get_scaly_logger(name=__name__)
 async def process_clerk_event(
     event_data: dict,
     uow: Annotated[WebhookWorkerUnitOfWork, TaskiqDepends(get_webhook_worker_uow)],
+    context:Annotated[Context, TaskiqDepends()], # just to test if context is working or not will remove later
 ) -> None:
     event = WebhookEventDTO.model_validate(event_data)
     logger.info(f"Event type: {event.type}, Event data keys: {event.data.keys()}")
-
+    logger.info(f"Context: {context.learning}")
     try:
         await uow.event_service.update_event_status(
             event.event_id, WebhookEventStatus.PROCESSING

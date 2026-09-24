@@ -1,33 +1,64 @@
-from redis.asyncio import Redis
+from redis.asyncio import ConnectionPool, Redis
 
 from config.settings import redis_config
 from shared.logger import get_scaly_logger
 
 logger = get_scaly_logger(name=__name__)
 
+redis_pool: ConnectionPool | None = None
+redis_sse_pool: ConnectionPool | None = None
 redis_client: Redis | None = None
+redis_sse_client: Redis | None = None
 
 
-async def init_redis():
-    global redis_client
-
-    logger.info("Initializing Redis client...")
-    redis_client = Redis(
-        host=redis_config.REDIS_HOST,
-        port=redis_config.REDIS_PORT,
-        db=redis_config.REDIS_DB,
-        decode_responses=True,
-        
-    )
-    logger.info("Redis client initialized successfully...")
+def _pool_kwargs() -> dict:
+    port = redis_config.REDIS_PORT
+    return {
+        "host": redis_config.REDIS_HOST,
+        "port": int(port) if port else 6379,
+        "db": int(redis_config.REDIS_DB) if redis_config.REDIS_DB else 0,
+        "decode_responses": True,
+    }
 
 
-async def close_redis():
-    global redis_client
+async def init_redis() -> None:
+    global redis_pool, redis_client
 
-    if redis_client:
-        await redis_client.close()
+    logger.info("Initializing Redis connection pool...")
+    redis_pool = ConnectionPool(**_pool_kwargs(), max_connections=20)
+    redis_client = Redis(connection_pool=redis_pool)
+    logger.info("Redis connection pool initialized successfully...")
+
+
+async def init_redis_sse() -> None:
+    global redis_sse_pool, redis_sse_client
+
+    logger.info("Initializing Redis SSE connection pool...")
+    redis_sse_pool = ConnectionPool(**_pool_kwargs(), max_connections=10)
+    redis_sse_client = Redis(connection_pool=redis_sse_pool)
+    logger.info("Redis SSE connection pool initialized successfully...")
+
+
+async def close_redis() -> None:
+    global redis_pool, redis_sse_pool, redis_client, redis_sse_client
+
+    if redis_client is not None:
+        await redis_client.aclose()
+        redis_client = None
         logger.info("Redis client closed successfully...")
+    if redis_pool is not None:
+        await redis_pool.aclose()
+        redis_pool = None
+        logger.info("Redis connection pool closed successfully...")
+
+    if redis_sse_client is not None:
+        await redis_sse_client.aclose()
+        redis_sse_client = None
+        logger.info("Redis SSE client closed successfully...")
+    if redis_sse_pool is not None:
+        await redis_sse_pool.aclose()
+        redis_sse_pool = None
+        logger.info("Redis SSE connection pool closed successfully...")
 
 
 def get_redis() -> Redis:
@@ -37,3 +68,14 @@ def get_redis() -> Redis:
 
         raise RedisClientNotInitializedError()
     return redis_client
+
+
+def get_redis_sse() -> Redis:
+    global redis_sse_client
+    if redis_sse_client is None:
+        from modules.webhook.domain.exceptions import RedisClientNotInitializedError
+
+        raise RedisClientNotInitializedError(
+            message="Redis SSE client not initialized"
+        )
+    return redis_sse_client

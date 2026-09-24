@@ -11,8 +11,11 @@ from modules.user.application.dtos import (
     UserPatchResponseDTO,
 )
 from modules.user.domain.exceptions import UserGetFailedException, UserPatchFailedException
+from fastapi.security import HTTPBearer
 
-router = APIRouter(prefix="/api/v1/me", tags=["users"])
+bearer_scheme = HTTPBearer()
+
+router = APIRouter(prefix="/api/v1/me", tags=["users"], dependencies=[Depends(bearer_scheme)])
 
 
 @router.get("/", response_model=UserFullDetailsDTO)

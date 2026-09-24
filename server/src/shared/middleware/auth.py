@@ -79,18 +79,18 @@ class ClerkAuthMiddleware(BaseHTTPMiddleware):
                     content={"detail": "User ID is missing from the token"},
                 )
             request.state.user = payload
+            logger.info(f"User authenticated: {payload}")
+            return await call_next(request)
 
-        except jwt.ExpiredSignatureError:
-            logger.error(f"Token has expired: {token}")
+        except jwt.ExpiredSignatureError as e:
+            logger.error(f"Token has expired: {token} - {e}")
             return JSONResponse(
                 status_code=status.HTTP_401_UNAUTHORIZED,
                 content={"detail": "Token has expired"},
             )
-        except jwt.InvalidTokenError:
-            logger.error(f"Invalid token: {token}")
+        except jwt.InvalidTokenError as e:
+            logger.error(f"Invalid token: {token} - {e}")
             return JSONResponse(
                 status_code=status.HTTP_401_UNAUTHORIZED,
                 content={"detail": "Invalid token"},
             )
-        logger.info(f"User authenticated: {payload}")
-        return await call_next(request)

@@ -3,11 +3,12 @@ import { useEffect } from "react"
 export default function Dashboard() {
 
   const { user } = useUser()
-  const {getToken} = useAuth()
+  const {getToken, sessionId} = useAuth()
   useEffect(() => {
     const fetchData = async () => {
-      const token = await getToken()
+      const token = await getToken({ template: "dev" })
       console.log(token)
+      console.log("sessionId", sessionId)
     }
     fetchData()
   }, [getToken])

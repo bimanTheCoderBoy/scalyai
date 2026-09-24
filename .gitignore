@@ -32,3 +32,5 @@ backend/.langgraph_api/
 
 # PDF files
 *.pdf
+skills-lock.json
+.agents/

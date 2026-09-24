@@ -8,7 +8,8 @@ export function ProtectedRoute() {
   const { isLoaded, isSignedIn, getToken } = useAuth()
 
   useEffect(() => {
-    setTokenGetter(() => getToken())
+    setTokenGetter(() => getToken({ template: "dev" }))
+
   }, [getToken])
 
   if (!isLoaded) {
