@@ -8,9 +8,11 @@ from sqlalchemy.exc import SQLAlchemyError
 from config.database import db, init_db
 from config.redis import close_redis, init_redis
 from modules.business.presentation.files_router import router as files_router
+from config.redis import close_redis, init_redis, init_redis_sse
 from modules.business.presentation.router import router as business_router
 from modules.business.presentation.upload_router import router as upload_router
 from modules.invitation.presentation.router import router as invitation_router
+from modules.notification.presentation.router import router as notification_router
 from modules.user.presentation.router import router as user_router
 from modules.webhook.presentation.router import router as webhook_router
 from shared.base_exception import BaseAppException
@@ -29,11 +31,14 @@ bearer_scheme = HTTPBearer(auto_error=False)
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    
     logger.info("Starting ScalyAi Server...")
     await init_db()
     logger.info("Database initialized successfully...")
     await init_redis()
     logger.info("Redis initialized successfully...")
+    await init_redis_sse()
+    logger.info("Redis SSE initialized successfully...")
     if not broker.is_worker_process:
         await broker.startup()
     logger.info("Broker initialized successfully...")
@@ -71,6 +76,7 @@ def create_app() -> FastAPI:
     app.include_router(business_router, dependencies=[Depends(bearer_scheme)])
     app.include_router(files_router)
     app.include_router(invitation_router)
+    app.include_router(notification_router)
     app.include_router(webhook_router)
 
     app.add_exception_handler(BaseAppException, handle_api_exception)

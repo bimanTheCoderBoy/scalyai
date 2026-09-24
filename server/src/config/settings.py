@@ -29,6 +29,7 @@ class SecurityConfig:
         self.PRIVATE_PATHS = {
             "/api/v1/me",
             "/api/v1/business",
+            "/api/v1/notifications",
         }
 
 

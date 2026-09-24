@@ -19,9 +19,11 @@ from modules.invitation.application.invitation_service import BusinessInviteServ
 from modules.invitation.infrastructure.invitation_repository import (
     InvitationsRepository,
 )
-from modules.notification.application.notification_service import NotificationService
-from modules.notification.infrastructure.notification_repository import (
-    NotificationRepository,
+from modules.notification.application.in_app_notification_get_service import InAppNotificationGetService
+from modules.notification.application.notification_inject_service import NotificationInjectService
+from modules.notification.application.notification_preference_service import NotificationPreferenceService
+from modules.notification.infrastructure.in_app_notification_repository import (
+    InAppNotificationRepository,
 )
 from modules.user.application.user_service import UserService
 from modules.user.infrastructure.user_repository import UserRepository
@@ -38,6 +40,9 @@ class InfrastructureUnitOfWork(BaseUnitOfWork):
         self._user_service: UserService | None = None
         self._business_service: BusinessService | None = None
         self._business_member_service: BusinessMemberService | None = None
+       
+
+        # dependencies for the invitation  service
         self._invitation_service: BusinessInviteService | None = None
         self._business_document_repo: BusinessDocumentRepository | None = None
         self._upload_session_repo: UploadSessionRepository | None = None
@@ -47,6 +52,10 @@ class InfrastructureUnitOfWork(BaseUnitOfWork):
         self._document_policy: DocumentPolicy | None = None
         self._notification_service: NotificationService | None = None
 
+        # dependencies for the notification service
+        self._in_app_notification_get_service: InAppNotificationGetService | None = None
+        self._notification_inject_service: NotificationInjectService | None = None
+        self._notification_preference_service: NotificationPreferenceService | None = None
     @property
     def user_repo(self) -> UserRepository:
         if self._user_repo is None:
@@ -91,13 +100,28 @@ class InfrastructureUnitOfWork(BaseUnitOfWork):
         return self._business_member_service
 
     @property
-    def notification_service(self) -> NotificationService:
-        if self._notification_service is None:
-            notification_repo = NotificationRepository(db=self.session)
-            self._notification_service = NotificationService(
-                notification_repo=notification_repo
+    def in_app_notification_get_service(self) -> InAppNotificationGetService:
+        if self._in_app_notification_get_service is None:
+            in_app_notification_get_repo = InAppNotificationRepository(db=self.session)
+            self._in_app_notification_get_service = InAppNotificationGetService(
+                in_app_notification_get_repo=in_app_notification_get_repo,
             )
-        return self._notification_service
+        return self._in_app_notification_get_service
+    
+
+    @property
+    def notification_inject_service(self) -> NotificationInjectService:
+        if self._notification_inject_service is None:
+            self._notification_inject_service = NotificationInjectService(preference_service=self.notification_preference_service)
+        return self._notification_inject_service
+
+    # dependencies for the notification service
+    @property
+    def notification_preference_service(self) -> NotificationPreferenceService:
+        if self._notification_preference_service is None:
+            self._notification_preference_service = NotificationPreferenceService()
+        return self._notification_preference_service
+
 
     @property
     def invitation_service(self) -> BusinessInviteService:
@@ -105,7 +129,7 @@ class InfrastructureUnitOfWork(BaseUnitOfWork):
             invitations_repo = InvitationsRepository(db=self.session)
             self._invitation_service = BusinessInviteService(
                 invitations_repository=invitations_repo,
-                notification_send_service=self.notification_service,
+                notification_inject_service=self.notification_inject_service,
             )
         return self._invitation_service
 

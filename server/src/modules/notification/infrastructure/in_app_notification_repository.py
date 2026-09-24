@@ -1,18 +1,19 @@
-from typing import List
-
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from modules.notification.domain.entity import Notification
 from modules.notification.domain.exceptions import NotificationCreationFailedException
-from modules.notification.domain.repository_interface import INotificationRepository
+from modules.notification.domain.repository_interface import (
+    IInAppNotificationCreateRepository,
+    IInAppNotificationGetRepository,
+)
 from shared.logger import get_scaly_logger
 
 logger = get_scaly_logger(name=__name__)
 
 
-class NotificationRepository(INotificationRepository):
+class InAppNotificationRepository(IInAppNotificationCreateRepository, IInAppNotificationGetRepository):
     def __init__(self, db: AsyncSession):
         self.db = db
 
@@ -26,9 +27,7 @@ class NotificationRepository(INotificationRepository):
             logger.error(f"IntegrityError while creating notification: {e}")
             raise NotificationCreationFailedException()
 
-    async def get_notifications_by_user_id(
-        self, user_id: int
-    ) -> List[Notification]:
+    async def get_notifications(self, user_id: int) -> list[Notification]:
         stmt = select(Notification).where(Notification.user_id == user_id)
         result = await self.db.execute(stmt)
-        return result.scalars().all()
+        return list(result.scalars().all())

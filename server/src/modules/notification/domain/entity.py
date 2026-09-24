@@ -8,9 +8,14 @@ from shared.base_entity import Base, BaseModelMixin
 
 class NotificationType(Enum):
     INVITATION = "invitation"
-    MESSAGE = "message"
-    EVENT = "event"
-    OTHER = "other"
+    # MESSAGE = "message"
+    # EVENT = "event"
+    # OTHER = "other"
+
+
+class NotificationChannel(str, Enum):
+    IN_APP = "inApp"
+    EMAIL = "email"
 
 
 class Notification(BaseModelMixin, Base):

@@ -1,14 +1,21 @@
 from abc import ABC, abstractmethod
-from typing import List
 
 from modules.notification.domain.entity import Notification
 
 
-class INotificationRepository(ABC):
+class IInAppNotificationCreateRepository(ABC):
     @abstractmethod
     async def create_notification(self, notification: Notification) -> Notification:
         pass
 
+
+class IInAppNotificationGetRepository(ABC):
     @abstractmethod
-    async def get_notifications_by_user_id(self, user_id: int) -> List[Notification]:
+    async def get_notifications(self, user_id: int) -> list[Notification]:
+        pass
+
+
+class INotificationPubsubRepository(ABC):
+    @abstractmethod
+    async def publish(self, channel: str, message: str) -> None:
         pass

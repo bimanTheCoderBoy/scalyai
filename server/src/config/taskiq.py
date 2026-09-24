@@ -4,24 +4,25 @@ from taskiq_redis import ListQueueBroker, RedisAsyncResultBackend, RedisStreamBr
 from config.settings import taskiq_config
 from shared.logger import get_scaly_logger
 from config.database import db, init_db
+from config.redis import close_redis, init_redis
 import shared.registry  # noqa: F401  — register all ORM models before task discovery
-
+from taskiq import TaskiqState, TaskiqEvents
 logger = get_scaly_logger(name=__name__)
 
 
-
-class CustomStartupHook(TaskiqMiddleware):
-    async def startup(self) -> None:
-        logger.info("TaskIQ broker is initializing! Running onstart hook...")
-        await init_db() 
-        import modules.webhook.infrastructure.worker.clerk_event_task as clerk_event_task # noqa: F401
+# Very bad practice to do this, open close connection to database in every task, [will remove later]
+# class CustomStartupHook(TaskiqMiddleware):
+#     async def startup(self) -> None:
+#         logger.info("TaskIQ broker is initializing! Running onstart hook...")
+#         await init_db() 
+#         import modules.webhook.infrastructure.worker.clerk_event_task as clerk_event_task # noqa: F401
         
-        logger.info("TaskIQ broker initialized successfully...")
+#         logger.info("TaskIQ broker initialized successfully...")
 
-    async def shutdown(self) -> None:
-        logger.info("TaskIQ broker shutting down...")
-        await db.close()
-        logger.info("TaskIQ broker shut down successfully...")
+#     async def shutdown(self) -> None:
+#         logger.info("TaskIQ broker shutting down...")
+#         await db.close()
+#         logger.info("TaskIQ broker shut down successfully...")
 
 result_backend = RedisAsyncResultBackend(
     redis_url=taskiq_config.TASKIQ_RESULT_BACKEND,
@@ -37,10 +38,33 @@ broker = (
         consumer_group_name="scalyai_workers",
         additional_streams={
             "clerk_events": ">",
+            "notifications": ">",
         },
         
     )
     .with_result_backend(result_backend)
-    .with_middlewares(SimpleRetryMiddleware(default_retry_count=5), CustomStartupHook())
+    .with_middlewares(SimpleRetryMiddleware(default_retry_count=5))
     
 )
+
+
+@broker.on_event(TaskiqEvents.WORKER_STARTUP)
+async def startup(state:TaskiqState) -> None:
+    state.learning="Testing" # Tesing will remove later
+
+    logger.info("TaskIQ broker is initializing! Running onstart hook...")
+    await init_db()
+    await init_redis()
+    import modules.webhook.infrastructure.worker.clerk_event_task as clerk_event_task # noqa: F401
+    import modules.notification.infrastructure.worker.notification_task as notification_task  # noqa: F401
+    logger.info("TaskIQ broker initialized successfully...")
+
+@broker.on_event(TaskiqEvents.WORKER_SHUTDOWN)
+async def shutdown(state:TaskiqState) -> None:
+
+    state.learning="" # Tesing will remove later
+
+    logger.info("TaskIQ broker is shutting down! Running onshutdown hook...")
+    await close_redis()
+    await db.close()
+    logger.info("TaskIQ broker shut down successfully...")

@@ -1,22 +1,27 @@
 from abc import ABC, abstractmethod
 
-from modules.notification.application.dtos import (
-    NotificationCreateSchema,
-    NotificationResponseSchema,
-)
+from modules.notification.application.dtos import NotificationResponseSchema, RenderedNotificationDraft
+from modules.notification.domain.entity import NotificationChannel
 
 
-class NotificationSendServiceInterface(ABC):
+
+
+
+class IPushNotification(ABC):
+    @property
     @abstractmethod
-    async def push(
-        self, notification: NotificationCreateSchema
-    ) -> NotificationResponseSchema:
+    def channel(self) -> NotificationChannel:
+        pass
+
+    @property
+    @abstractmethod
+    def need_pubsub(self) -> bool:
+        pass
+
+    @abstractmethod
+    async def push(self, notification: RenderedNotificationDraft) -> RenderedNotificationDraft | NotificationResponseSchema:
         pass
 
 
-class PushNotificationServiceInterface(ABC):
-    @abstractmethod
-    async def push(
-        self, notification: NotificationCreateSchema
-    ) -> NotificationResponseSchema:
-        pass
+
+

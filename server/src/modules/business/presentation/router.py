@@ -18,6 +18,7 @@ from modules.business.domain.exceptions import (
     BusinessMemberDeletionFailedException,
     BusinessMemberUpdateFailedException,
     BusinessUpdateDetailsPatchFailedException,
+    BusinessNotFoundException,
     YouAreNotAllowedToAccessThisBusiness,
 )
 from modules.user.domain.exceptions import (
@@ -26,10 +27,12 @@ from modules.user.domain.exceptions import (
 )
 from shared.base_exception import BaseAppException
 from shared.logger import get_scaly_logger
+from fastapi.security import HTTPBearer
 
+bearer_scheme = HTTPBearer()
 logger = get_scaly_logger(name=__name__)
 
-router = APIRouter(prefix="/api/v1/business", tags=["business"])
+router = APIRouter(prefix="/api/v1/business", tags=["business"], dependencies=[Depends(bearer_scheme)])
 
 
 @router.get("/documents/{document_id}", response_model=BusinessDocumentResponseDTO)
@@ -93,6 +96,10 @@ async def get_business_by_id(
 ):
     async with uow:
         clerk_id = request.state.user["sub"]
+
+        business = await uow.business_service.get_business_by_id(business_id)
+        if business is None:
+            raise BusinessNotFoundException()
         user = await uow.user_service.get_user_by_clerk_id(clerk_id=clerk_id)
         if user is None:
             raise UserNotFoundException()
@@ -101,7 +108,7 @@ async def get_business_by_id(
         )
         if not is_member:
             raise YouAreNotAllowedToAccessThisBusiness()
-        business = await uow.business_service.get_business_by_id(business_id)
+
         return business
 
 
@@ -114,6 +121,10 @@ async def patch_business(
 ):
     async with uow:
         clerk_id = request.state.user["sub"]
+
+        business = await uow.business_service.get_business_by_id(business_id)
+        if business is None:
+            raise BusinessNotFoundException()
         user = await uow.user_service.get_user_by_clerk_id(clerk_id=clerk_id)
         if user is None:
             raise UserNotFoundException()
@@ -147,6 +158,10 @@ async def delete_business(
 ):
     async with uow:
         clerk_id = request.state.user["sub"]
+
+        business = await uow.business_service.get_business_by_id(business_id)
+        if business is None:
+            raise BusinessNotFoundException()
         user = await uow.user_service.get_user_by_clerk_id(clerk_id=clerk_id)
         if user is None:
             raise UserNotFoundException()
@@ -175,6 +190,9 @@ async def get_members_of_business(
 ):
     async with uow:
         clerk_id = request.state.user["sub"]
+        business = await uow.business_service.get_business_by_id(business_id)
+        if business is None:
+            raise BusinessNotFoundException()
         user = await uow.user_service.get_user_by_clerk_id(clerk_id=clerk_id)
         if user is None:
             raise UserNotFoundException()
@@ -204,6 +222,9 @@ async def patch_business_member(
         user = await uow.user_service.get_user_by_clerk_id(clerk_id=clerk_id)
         if user is None:
             raise UserNotFoundException()
+        business = await uow.business_service.get_business_by_id(business_id)
+        if business is None:
+            raise BusinessNotFoundException()
         have_access = (
             await uow.business_member_service.have_user_access_to_update_or_delete_business(
                 business_id, user_id=user.id
@@ -240,6 +261,9 @@ async def delete_business_member(
 ):
     async with uow:
         clerk_id = request.state.user["sub"]
+        business = await uow.business_service.get_business_by_id(business_id)
+        if business is None:
+            raise BusinessNotFoundException()
         user = await uow.user_service.get_user_by_clerk_id(clerk_id=clerk_id)
         if user is None:
             raise UserNotFoundException()
