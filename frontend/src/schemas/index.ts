@@ -17,3 +17,4 @@ export type {
   CreateBusinessPayload,
 } from "./business"
 export type { UserPatchPayload, UserPatchResponse, UserProfile } from "./user"
+export type { InAppNotification, NotificationType, NotificationChannel } from "./notification"
