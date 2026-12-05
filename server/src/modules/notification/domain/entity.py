@@ -8,6 +8,9 @@ from shared.base_entity import Base, BaseModelMixin
 
 class NotificationType(Enum):
     INVITATION = "invitation"
+    INVITATION_ACCEPTED = "invitation_accepted"
+    INVITATION_REJECTED = "invitation_rejected"
+    INVITATION_CANCELLED = "invitation_cancelled"
     # MESSAGE = "message"
     # EVENT = "event"
     # OTHER = "other"

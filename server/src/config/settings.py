@@ -30,6 +30,7 @@ class SecurityConfig:
             "/api/v1/me",
             "/api/v1/business",
             "/api/v1/notifications",
+            "/api/v1/invitations",
         }
 
 

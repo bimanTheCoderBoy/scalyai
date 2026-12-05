@@ -99,3 +99,8 @@ class BusinessPatchDTO(BaseModel):
 class BusinessMemberPatchDTO(BaseModel):
     role: Optional[BusinessUserRole] = Field(None, description="Role of the member")
     permissions: Optional[dict] = Field(None, description="Permissions of the member")
+
+class AddBusinessMemberDTO(BaseModel):
+    user_id: int = Field(..., description="ID of the user to add to the business")
+    business_id: int = Field(..., description="ID of the business to add the member to")
+    role: BusinessUserRole = Field(..., description="Role of the member")

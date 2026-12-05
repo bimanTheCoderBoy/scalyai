@@ -75,8 +75,8 @@ def create_app() -> FastAPI:
     app.include_router(upload_router, dependencies=[Depends(bearer_scheme)])
     app.include_router(business_router, dependencies=[Depends(bearer_scheme)])
     app.include_router(files_router)
-    app.include_router(invitation_router)
-    app.include_router(notification_router)
+    app.include_router(invitation_router, dependencies=[Depends(bearer_scheme)])
+    app.include_router(notification_router, dependencies=[Depends(bearer_scheme)])
     app.include_router(webhook_router)
 
     app.add_exception_handler(BaseAppException, handle_api_exception)

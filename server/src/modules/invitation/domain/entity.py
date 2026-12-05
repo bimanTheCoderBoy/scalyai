@@ -41,11 +41,11 @@ class BusinessInvite(BaseModelMixin, Base):
         "User", back_populates="received_invites", foreign_keys=[to_user_id]
     )
 
-    __table_args__ = (
-        UniqueConstraint(
-            "business_id",
-            "from_user_id",
-            "to_user_id",
-            name="uix_business_user_invite",
-        ),
-    )
+    # __table_args__ = (
+    #     UniqueConstraint(
+    #         "business_id",
+    #         "from_user_id",
+    #         "to_user_id",
+    #         name="uix_business_user_invite",
+    #     ),
+    # )
