@@ -16,9 +16,10 @@ from modules.business.infrastructure.upload_session_repository import (
 )
 from config.storage import build_local_file_storage_client
 from modules.invitation.application.invitation_service import BusinessInviteService
+from modules.invitation.domain.repository_interface import IInvitationRepository
 from modules.invitation.infrastructure.invitation_repository import (
-    InvitationsRepository,
-)
+        InvitationsRepository,
+    )
 from modules.notification.application.in_app_notification_get_service import InAppNotificationGetService
 from modules.notification.application.notification_inject_service import NotificationInjectService
 from modules.notification.application.notification_preference_service import NotificationPreferenceService
@@ -50,7 +51,6 @@ class InfrastructureUnitOfWork(BaseUnitOfWork):
         self._business_upload_service: BusinessUploadService | None = None
         self._local_file_storage: LocalFileStorageClient | None = None
         self._document_policy: DocumentPolicy | None = None
-        self._notification_service: NotificationService | None = None
 
         # dependencies for the notification service
         self._in_app_notification_get_service: InAppNotificationGetService | None = None
@@ -126,10 +126,13 @@ class InfrastructureUnitOfWork(BaseUnitOfWork):
     @property
     def invitation_service(self) -> BusinessInviteService:
         if self._invitation_service is None:
-            invitations_repo = InvitationsRepository(db=self.session)
+            invitations_repo:IInvitationRepository = InvitationsRepository(db=self.session)
             self._invitation_service = BusinessInviteService(
                 invitations_repository=invitations_repo,
                 notification_inject_service=self.notification_inject_service,
+                business_service=self.business_service,
+                user_service=self.user_service,
+                business_member_service=self.business_member_service,
             )
         return self._invitation_service
 

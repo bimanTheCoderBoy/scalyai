@@ -19,6 +19,7 @@ dependencies = [
     "taskiq[reload]>=0.12.6",
     "taskiq-redis>=1.2.3",
     "uvicorn>=0.34.0",
+    "alembic>=1.20.1",
 ]
 
 [project.optional-dependencies]

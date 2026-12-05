@@ -40,6 +40,35 @@ class InvitationsRepository(IInvitationRepository):
         )
         result = await self.db.execute(stmt)
         return result.scalars().all()
+    
+    async def get_invitation_by_to_user_id_and_business_id(self, to_user_id: int, business_id: int) -> List[BusinessInvite]:
+        stmt = select(BusinessInvite).where(
+            BusinessInvite.to_user_id == to_user_id,
+            BusinessInvite.business_id == business_id,
+        )
+        result = await self.db.execute(stmt)
+        return result.scalars().all()
+    
+    async def get_all_invitations_sent_by_user_id(self, user_id: int) -> List[BusinessInvite]:
+        stmt = select(BusinessInvite).where(
+            BusinessInvite.from_user_id == user_id,
+        )
+        result = await self.db.execute(stmt)
+        return result.scalars().all()
+        
+    async def get_invitation_by_id(self, invitation_id: int) -> BusinessInvite:
+        stmt = select(BusinessInvite).where(
+            BusinessInvite.id == invitation_id,
+        )
+        result = await self.db.execute(stmt)
+        return result.scalar_one_or_none()
+
+    async def get_all_invitations_received_by_user_id(self, user_id: int) -> List[BusinessInvite]:
+        stmt = select(BusinessInvite).where(
+            BusinessInvite.to_user_id == user_id,
+        )
+        result = await self.db.execute(stmt)
+        return result.scalars().all()
 
     async def accept_invitation(self, invitation: BusinessInvite) -> BusinessInvite:
         invitation.status = BusinessInviteStatus.ACCEPTED
