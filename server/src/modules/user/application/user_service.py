@@ -48,11 +48,11 @@ class UserService:
         self, clerk_id: str
     ) -> UserFullDetailsDTO:
         user = await self.user_repo.get_by_clerk_id(clerk_id)
-        if not user:
-            logger.error(f"User not found for clerk_id: {clerk_id}")
-            user = User(clerk_id=clerk_id, name=None, email=None)
-            user = await self.user_repo.create(user)
-            logger.info(f"New user created for clerk_id: {clerk_id}")
+        # if not user:
+        #     logger.error(f"User not found for clerk_id: {clerk_id}")
+        #     user = User(clerk_id=clerk_id, name=None, email=None)
+        #     user = await self.user_repo.create(user)
+        #     logger.info(f"New user created for clerk_id: {clerk_id}")
 
         return UserFullDetailsDTO(
             id=user.id,
