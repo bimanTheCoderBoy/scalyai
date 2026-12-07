@@ -37,6 +37,11 @@ class UserRepository(IUserRepository):
         result = await self.db.execute(stmt)
         return result.scalar_one_or_none()
 
+    async def get_by_id(self, user_id: int) -> Optional[User]:
+        stmt = select(User).where(User.id == user_id)
+        result = await self.db.execute(stmt)
+        return result.scalar_one_or_none()
+        
     async def update(self, user: User, data: dict) -> User:
         for key, value in data.items():
             setattr(user, key, value)

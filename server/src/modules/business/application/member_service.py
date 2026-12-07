@@ -1,7 +1,7 @@
 from typing import List
 
-from modules.business.application.dtos import BusinessUserDTO, ResponseBusinessMemberDTO
-from modules.business.domain.entities import BusinessUserRole
+from modules.business.application.dtos import AddBusinessMemberDTO, BusinessUserDTO, ResponseBusinessMemberDTO
+from modules.business.domain.entities import BusinessUserMapping, BusinessUserRole
 from modules.business.domain.exceptions import (
     BusinessMemberNotFoundException,
     BusinessNotFoundException,
@@ -63,7 +63,7 @@ class BusinessMemberService:
             )
             for user, business_user_mapping in members
         ]
-
+    
     async def get_businesses_by_member_id(
         self, member_id: int
     ) -> List[BusinessUserDTO]:
@@ -81,6 +81,22 @@ class BusinessMemberService:
             )
             for business_user_mapping, business in businesses
         ]
+    
+    async def add_member_to_business(
+        self, add_business_member: AddBusinessMemberDTO
+    ) -> AddBusinessMemberDTO:
+        business_member_obj = BusinessUserMapping(
+            business_id=add_business_member.business_id,
+            user_id=add_business_member.user_id,
+            role=add_business_member.role,
+            permissions={}, # future feature
+        )
+        business_member = await self.business_member_repo.add_member_to_business(business_member_obj)
+        return AddBusinessMemberDTO(
+            user_id=business_member.user_id,
+            business_id=business_member.business_id,
+            role=business_member.role,
+        )
 
     async def patch_business_member(
         self, business_id: int, member_id: int, patch_data: dict

@@ -18,5 +18,9 @@ class IUserRepository(ABC):
         pass
 
     @abstractmethod
+    async def get_by_id(self, user_id: int) -> Optional[User]:
+        pass
+
+    @abstractmethod
     async def update(self, user: User, data: dict) -> User:
         pass

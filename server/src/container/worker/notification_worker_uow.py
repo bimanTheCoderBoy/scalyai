@@ -15,6 +15,9 @@ from modules.notification.application.notification_usecase_service import (
 )
 from modules.notification.application.validators.invitation_notification_template_validator import (
     InvitationNotificationTemplateValidator,
+    InvitationAcceptedNotificationTemplateValidator,
+    InvitationRejectedNotificationTemplateValidator,
+    InvitationCancelledNotificationTemplateValidator,
 )
 from modules.notification.domain.entity import NotificationChannel
 from modules.notification.infrastructure.in_app_notification_repository import (
@@ -98,7 +101,7 @@ class NotificationWorkerUnitOfWork(BaseUnitOfWork):
     def template_registry(self) -> NotificationTemplateRegistry:
         if self._template_registry is None:
             self._template_registry = NotificationTemplateRegistry(
-                [InvitationNotificationTemplateValidator()]
+                [InvitationNotificationTemplateValidator(), InvitationAcceptedNotificationTemplateValidator(), InvitationRejectedNotificationTemplateValidator(), InvitationCancelledNotificationTemplateValidator()]
             )
         return self._template_registry
 

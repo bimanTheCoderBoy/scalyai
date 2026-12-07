@@ -43,7 +43,29 @@ class UserService:
             name=user.name,
             email=user.email,
         )
+    
+    async def get_user_by_email(self, email: str) -> Optional[CurrentUser]:
+        user = await self.user_repo.get_by_email(email)
+        if not user:
+            raise UserNotFoundException()
+        return CurrentUser(
+            id=user.id,
+            clerk_id=user.clerk_id,
+            name=user.name,
+            email=user.email,
+        )
 
+    async def get_user_by_id(self, user_id: int) -> Optional[CurrentUser]:
+        user = await self.user_repo.get_by_id(user_id)
+        if not user:
+            raise UserNotFoundException()
+        return CurrentUser(
+            id=user.id,
+            clerk_id=user.clerk_id,
+            name=user.name,
+            email=user.email,
+        )
+        
     async def get_user_full_details_by_clerk_id(
         self, clerk_id: str
     ) -> UserFullDetailsDTO:
