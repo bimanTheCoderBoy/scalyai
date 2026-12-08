@@ -1,4 +1,5 @@
 from config.settings import storage_config
+from config.storage import build_file_storage_client
 from modules.business.application.business_document_service import (
     BusinessDocumentService,
 )
@@ -14,7 +15,6 @@ from modules.business.infrastructure.member_repository import BusinessMemberRepo
 from modules.business.infrastructure.upload_session_repository import (
     UploadSessionRepository,
 )
-from config.storage import build_local_file_storage_client
 from modules.invitation.application.invitation_service import BusinessInviteService
 from modules.invitation.infrastructure.invitation_repository import (
     InvitationsRepository,
@@ -25,7 +25,7 @@ from modules.notification.infrastructure.notification_repository import (
 )
 from modules.user.application.user_service import UserService
 from modules.user.infrastructure.user_repository import UserRepository
-from shared.infrastructure.storage.clients.local_file_client import LocalFileStorageClient
+from shared.infrastructure.storage.protocol import IFileStorageClient
 from shared.uow import BaseUnitOfWork
 
 
@@ -43,7 +43,7 @@ class InfrastructureUnitOfWork(BaseUnitOfWork):
         self._upload_session_repo: UploadSessionRepository | None = None
         self._business_document_service: BusinessDocumentService | None = None
         self._business_upload_service: BusinessUploadService | None = None
-        self._local_file_storage: LocalFileStorageClient | None = None
+        self._file_storage: IFileStorageClient | None = None
         self._document_policy: DocumentPolicy | None = None
         self._notification_service: NotificationService | None = None
 
@@ -122,10 +122,10 @@ class InfrastructureUnitOfWork(BaseUnitOfWork):
         return self._upload_session_repo
 
     @property
-    def local_file_storage(self) -> LocalFileStorageClient:
-        if self._local_file_storage is None:
-            self._local_file_storage = build_local_file_storage_client()
-        return self._local_file_storage
+    def file_storage(self) -> IFileStorageClient:
+        if self._file_storage is None:
+            self._file_storage = build_file_storage_client()
+        return self._file_storage
 
     @property
     def document_policy(self) -> DocumentPolicy:
@@ -148,7 +148,7 @@ class InfrastructureUnitOfWork(BaseUnitOfWork):
                 upload_repo=self.upload_session_repo,
                 document_repo=self.business_document_repo,
                 document_policy=self.document_policy,
-                storage_client=self.local_file_storage,
+                storage_client=self.file_storage,
                 upload_session_ttl_seconds=storage_config.UPLOAD_SESSION_TTL_SECONDS,
                 max_files_per_session=storage_config.MAX_FILES_PER_UPLOAD_SESSION,
             )
