@@ -47,6 +47,24 @@ class CloudinaryConfig:
         self.CLOUDINARY_FOLDER_PREFIX = os.getenv(
             "CLOUDINARY_FOLDER_PREFIX", "scaly_ai/business_docs"
         )
+        self.CLOUDINARY_API_BASE = os.getenv(
+            "CLOUDINARY_API_BASE", "https://api.cloudinary.com/v1_1"
+        ).rstrip("/")
+        self.CLOUDINARY_UPLOAD_RESOURCE_TYPE = os.getenv(
+            "CLOUDINARY_UPLOAD_RESOURCE_TYPE", "raw"
+        )
+        self.CLOUDINARY_DELIVERY_TYPE = os.getenv(
+            "CLOUDINARY_DELIVERY_TYPE", "authenticated"
+        )
+
+    def direct_upload_url(self) -> str:
+        if not self.CLOUDINARY_CLOUD_NAME:
+            return ""
+        return (
+            f"{self.CLOUDINARY_API_BASE}/"
+            f"{self.CLOUDINARY_CLOUD_NAME}/"
+            f"{self.CLOUDINARY_UPLOAD_RESOURCE_TYPE}/upload"
+        )
 
 
 class StorageConfig:
@@ -54,11 +72,13 @@ class StorageConfig:
         self.FILE_STORAGE_ROOT = os.getenv("FILE_STORAGE_ROOT", "storage")
         self.APP_BASE_URL = os.getenv("APP_BASE_URL", "http://localhost:8000")
         self.UPLOAD_SESSION_TTL_SECONDS = int(
-            os.getenv("UPLOAD_SESSION_TTL_SECONDS", "3600")
+            os.getenv("UPLOAD_SESSION_TTL_SECONDS", "900")
         )
         self.MAX_FILES_PER_UPLOAD_SESSION = int(
             os.getenv("MAX_FILES_PER_UPLOAD_SESSION", "10")
         )
+        raw_type = os.getenv("STORAGE_INFRASTRUCTURE_TYPE", "local")
+        self.STORAGE_INFRASTRUCTURE_TYPE = raw_type.split("#", 1)[0].strip().lower()
 
 
 database_config = DatabaseConfig()
