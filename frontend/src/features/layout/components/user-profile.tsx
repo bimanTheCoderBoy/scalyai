@@ -1,5 +1,5 @@
 import { useClerk, useUser } from "@clerk/react"
-import { LogOut, Settings } from "lucide-react"
+import { UserRound, LogOut, Settings } from "lucide-react"
 import { Link } from "react-router-dom"
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
@@ -47,7 +47,6 @@ export function UserProfile() {
     ""
 
   const displayName = user?.fullName ?? user?.username ?? email
-
   return (
     <TooltipProvider>
       <DropdownMenu>
@@ -73,6 +72,7 @@ export function UserProfile() {
               </Button>
             </DropdownMenuTrigger>
           </TooltipTrigger>
+
           <TooltipContent side="bottom" align="center">
             Account
           </TooltipContent>
@@ -81,7 +81,9 @@ export function UserProfile() {
         <DropdownMenuContent align="end" className="w-56">
           <DropdownMenuLabel className="font-normal">
             <div className="flex flex-col gap-0.5">
-              <span className="truncate text-sm font-medium">{displayName}</span>
+              <span className="truncate text-sm font-medium">
+                {displayName}
+              </span>
               {email ? (
                 <span className="truncate text-xs text-muted-foreground">
                   {email}
@@ -89,14 +91,28 @@ export function UserProfile() {
               ) : null}
             </div>
           </DropdownMenuLabel>
+
           <DropdownMenuSeparator />
+
+          {/* User Profile */}
+          <DropdownMenuItem asChild>
+            <Link to={APP_ROUTES.profile} className="cursor-pointer">
+              <UserRound className="size-4" />
+              User Profile
+            </Link>
+          </DropdownMenuItem>
+
+          {/* Settings */}
           <DropdownMenuItem asChild>
             <Link to={APP_ROUTES.settings} className="cursor-pointer">
               <Settings className="size-4" />
               Settings
             </Link>
           </DropdownMenuItem>
+
           <DropdownMenuSeparator />
+
+          {/* Sign Out */}
           <DropdownMenuItem
             variant="destructive"
             className="cursor-pointer"
@@ -111,4 +127,5 @@ export function UserProfile() {
       </DropdownMenu>
     </TooltipProvider>
   )
+
 }
