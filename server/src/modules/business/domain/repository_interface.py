@@ -83,7 +83,7 @@ class IBusinessDocumentRepository(ABC):
     @abstractmethod
     async def get_by_user_business(
         self, user_id: int, business_id: int
-    ) -> Optional[BusinessDocument]:
+    ) -> List[BusinessDocument]:
         pass
 
     @abstractmethod
