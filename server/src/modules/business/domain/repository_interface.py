@@ -92,6 +92,12 @@ class IBusinessDocumentRepository(ABC):
     ) -> List[BusinessDocument]:
         pass
 
+    @abstractmethod
+    async def get_by_storage_public_id(
+        self, storage_public_id: str
+    ) -> Optional[BusinessDocument]:
+        pass
+
 
 class IUploadSessionRepository(ABC):
     @abstractmethod
