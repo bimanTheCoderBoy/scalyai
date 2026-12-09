@@ -150,7 +150,7 @@ export function BusinessDetailPanel({
                     View
                     <ExternalLink className="size-3.5" aria-hidden />
                   </a>
-                  <a
+                  {/* <a
                     href={doc.file_url}
                     target="_blank"
                     rel="noopener noreferrer"
@@ -159,7 +159,7 @@ export function BusinessDetailPanel({
                   >
                     Download
                     <Download className="size-3.5" aria-hidden />
-                  </a>
+                  </a> */}
                 </div>
               </li>
             ))}
