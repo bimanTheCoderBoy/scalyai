@@ -17,7 +17,6 @@ apiClient.interceptors.request.use(async (config) => {
         const token = await tokenGetter();
         if(token) {
             config.headers.Authorization = `Bearer ${token}`;
-            // console.log("Token attached to request:", token);
         }
     }
     return config;

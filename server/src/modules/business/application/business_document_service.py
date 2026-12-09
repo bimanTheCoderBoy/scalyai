@@ -1,4 +1,3 @@
-from typing import List
 from modules.business.application.dtos import BusinessDocumentResponseDTO
 from modules.business.domain.entities import BusinessDocument
 from modules.business.domain.exceptions import (
@@ -17,11 +16,11 @@ class BusinessDocumentService:
 
     async def get_by_user_business(
         self, user_id: int, business_id: int
-    ) -> List[BusinessDocumentResponseDTO]:
-        documents = await self._document_repo.get_by_user_business(user_id, business_id)
-        if len(documents) == 0:
+    ) -> BusinessDocumentResponseDTO:
+        document = await self._document_repo.get_by_user_business(user_id, business_id)
+        if document is None:
             raise BusinessDocumentNotFoundException()
-        return [self.to_response_dto(document) for document in documents]
+        return self.to_response_dto(document)
 
     async def get_for_user(
         self, document_id: int, user_id: int

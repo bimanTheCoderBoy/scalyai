@@ -1,6 +1,5 @@
 import { apiClient } from "@/api/client"
 import { apiRequest } from "@/api/request"
-import { getApiErrorMessage } from "@/api/errors"
 import type {
   BusinessDetails,
   BusinessMember,
@@ -8,9 +7,6 @@ import type {
   BusinessPatchPayload,
   CreateBusinessPayload,
 } from "@/schemas/business"
-
-import axios from "axios"
-import type { BusinessDocument} from "@/schemas/fileUpload"
 
 const BUSINESS_BASE = "/api/v1/business"
 
@@ -84,22 +80,4 @@ export async function deleteBusinessMember(
       ),
     "Failed to remove team member"
   )
-}
-
-
-export async function getBusinessDocumentsForUser(
-  businessId: number
-): Promise<BusinessDocument[]> {
-  try {
-    const response = await apiClient.get<BusinessDocument[]>(
-      `${BUSINESS_BASE}/documents/business/${businessId}`
-    )
-    const data = response.data
-    return Array.isArray(data) ? data : []
-  } catch (error) {
-    if (axios.isAxiosError(error) && error.response?.status === 404) {
-      return []
-    }
-    throw new Error(getApiErrorMessage(error, "Failed to load document"))
-  }
 }

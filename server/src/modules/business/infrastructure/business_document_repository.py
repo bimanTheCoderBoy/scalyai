@@ -1,4 +1,4 @@
-from typing import Optional, List
+from typing import Optional
 
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
@@ -41,14 +41,13 @@ class BusinessDocumentRepository(IBusinessDocumentRepository):
         result = await self.db.execute(stmt)
         return result.scalar_one_or_none()
 
-    async def get_by_user_business(self, user_id: int, business_id: int) -> List[BusinessDocument]:
+    async def get_by_user_business(self, user_id: int, business_id: int) -> Optional[BusinessDocument]:
         stmt = select(BusinessDocument).where(
             BusinessDocument.user_id == user_id,
             BusinessDocument.business_id == business_id,
         )
         result = await self.db.execute(stmt)
-        # return result.scalar_one_or_none()
-        return result.scalars().all()
+        return result.scalar_one_or_none()
 
     async def list_by_storage_public_ids_for_user(
         self, user_id: int, storage_public_ids: list[str]

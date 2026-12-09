@@ -1,6 +1,0 @@
-export { ProfileAccountSection } from "@/features/profile/components/account-section"
-export { ProfileMyBusinessSection } from "@/features/profile/components/my-business-section"
-export { ProfilePreferencesSection } from "@/features/profile/components/preferencs-section"
-export { ProfileShell } from "@/features/profile/components/profile-shell"
-export { BusinessSummaryCard } from "@/features/profile/components/business-summary-card"
-export { BusinessDetailPanel } from "@/features/profile/components/business-detail-panel"

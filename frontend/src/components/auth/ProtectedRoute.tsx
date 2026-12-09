@@ -4,7 +4,6 @@ import { Navigate, Outlet } from "react-router-dom"
 import { Loader2 } from "lucide-react"
 import { setTokenGetter } from "@/api/client"
 import { WorkspaceProvider } from "@/features/workspace/logic"
-import { NotificationProvider } from "@/features/notifications/logic"
 
 export function ProtectedRoute() {
   const { isLoaded, isSignedIn, getToken } = useAuth()
@@ -26,15 +25,9 @@ export function ProtectedRoute() {
     return <Navigate to="/login" />
   }
 
-  /**
-   * Why here: SSE and REST only run when the user is signed in; 
-   * same place setTokenGetter runs.
-   */
   return (
     <WorkspaceProvider>
-      <NotificationProvider>
-        <Outlet />
-      </NotificationProvider>
+      <Outlet />
     </WorkspaceProvider>
   )
 }

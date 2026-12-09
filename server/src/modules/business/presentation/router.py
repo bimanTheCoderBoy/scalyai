@@ -51,7 +51,7 @@ async def get_business_document(
         return await uow.business_document_service.get_for_user(document_id, user.id)
 
 
-@router.get("/documents/business/{business_id}", response_model=List[BusinessDocumentResponseDTO])
+@router.get("/documents/business/{business_id}", response_model=BusinessDocumentResponseDTO)
 async def get_business_document_by_business_id(
     business_id: int,
     request: Request,

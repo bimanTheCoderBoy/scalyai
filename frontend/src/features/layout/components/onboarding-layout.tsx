@@ -15,7 +15,7 @@ export function OnboardingLayout() {
           className="flex items-center gap-2 rounded-md outline-none ring-ring focus-visible:ring-2"
         >
           <img
-            src="/scaly-sidebar.svg"
+            src="/scaly-main.svg"
             alt=""
             className="size-8 rounded-md"
             width={32}
