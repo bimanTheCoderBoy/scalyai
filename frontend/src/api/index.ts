@@ -9,6 +9,8 @@ export {
   deleteBusinessMember,
   getBusinessById,
   getBusinessMembers,
+  getBusinessDocumentViewUrl,
+  getBusinessDocumentsForUser,
   patchBusiness,
   patchBusinessMember,
 } from "@/api/business"

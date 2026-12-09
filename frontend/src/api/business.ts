@@ -1,6 +1,7 @@
 import { apiClient } from "@/api/client"
 import { apiRequest } from "@/api/request"
 import { getApiErrorMessage } from "@/api/errors"
+import { FASTAPI_URL } from "@/constants"
 import type {
   BusinessDetails,
   BusinessMember,
@@ -10,7 +11,7 @@ import type {
 } from "@/schemas/business"
 
 import axios from "axios"
-import type { BusinessDocument} from "@/schemas/fileUpload"
+import type { BusinessDocument } from "@/schemas/fileUpload"
 
 const BUSINESS_BASE = "/api/v1/business"
 
@@ -102,4 +103,17 @@ export async function getBusinessDocumentsForUser(
     }
     throw new Error(getApiErrorMessage(error, "Failed to load document"))
   }
+}
+
+/** Open PDF bytes via GET /files/{object_key} (not the document metadata API). */
+export function getBusinessDocumentViewUrl(doc: BusinessDocument): string {
+  const base = FASTAPI_URL.replace(/\/$/, "")
+  if (doc.storage_public_id?.trim()) {
+    const objectPath = doc.storage_public_id
+      .split("/")
+      .map((segment) => encodeURIComponent(segment))
+      .join("/")
+    return `${base}/files/${objectPath}`
+  }
+  return doc.file_url
 }
