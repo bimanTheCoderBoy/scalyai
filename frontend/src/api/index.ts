@@ -24,3 +24,7 @@ export {
   uploadBusinessDocuments,
 } from "@/api/upload"
 export type { UploadBusinessDocumentsResult } from "@/api/upload"
+
+export { getInAppNotifications } from "@/api/notifications"
+export { connectInAppNotificationStream } from "@/api/notifications-sse"
+export type { NotificationSSEHandlers } from "@/api/notifications-sse"

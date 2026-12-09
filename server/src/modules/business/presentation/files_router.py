@@ -24,4 +24,7 @@ async def serve_stored_file(object_key: str):
         path,
         media_type="application/pdf",
         filename=path.name,
+        # headers={
+        #     "content-Disposition": f'inline; filename="{path.name}"'
+        # },
     )
