@@ -1,10 +1,19 @@
-import { Download, ExternalLink, Loader2 } from "lucide-react"
+"use client"
 
+import { useState } from "react"
+import { ExternalLink, Loader2, Pencil, Trash2 } from "lucide-react"
+import { toast } from "sonner"
+
+import { deleteBusiness, getBusinessDocumentViewUrl } from "@/api/business"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Separator } from "@/components/ui/separator"
-import type { BusinessMembership } from "@/schemas/business"
+import { BusinessMemberRow } from "@/features/profile/components/business-member-row"
+import { EditBusinessSheet } from "@/features/profile/components/edit-business-sheet"
+import { canManageBusiness } from "@/features/profile/logic/business-access"
 import { useSelectedBusinessDetail } from "@/features/profile/logic/use-selected-business-detail"
+import { useWorkspace } from "@/features/workspace/logic/workspace-context"
+import type { BusinessMembership } from "@/schemas/business"
 
 function formatDate(iso: string) {
   try {
@@ -22,6 +31,7 @@ type Props = {
   isActive: boolean
   onSetActive: () => void
   settingActive?: boolean
+  onBusinessDeleted?: (businessId: number) => void
 }
 
 export function BusinessDetailPanel({
@@ -29,8 +39,14 @@ export function BusinessDetailPanel({
   isActive,
   onSetActive,
   settingActive,
+  onBusinessDeleted,
 }: Props) {
+  const { user } = useWorkspace()
   const detail = useSelectedBusinessDetail(membership.id)
+  const [editOpen, setEditOpen] = useState(false)
+  const [deleting, setDeleting] = useState(false)
+
+  const canManage = canManageBusiness(membership.role)
 
   if (detail.status === "loading") {
     return (
@@ -49,14 +65,33 @@ export function BusinessDetailPanel({
     return null
   }
 
-  const { business, members, documents } = detail
-  const documentList = documents
+  const { business, members, documents, reload } = detail
+
+  async function handleDeleteBusiness() {
+    const ok = window.confirm(
+      `Delete "${business.name}" permanently? This cannot be undone.`
+    )
+    if (!ok) return
+
+    setDeleting(true)
+    try {
+      await deleteBusiness(business.id)
+      onBusinessDeleted?.(business.id)
+      toast.success("Business deleted")
+    } catch (err) {
+      const message =
+        err instanceof Error ? err.message : "Failed to delete business"
+      toast.error(message)
+    } finally {
+      setDeleting(false)
+    }
+  }
 
   return (
     <div className="flex w-full min-w-0 flex-col gap-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0 flex-1">
-          <h3 className="text-lg font-semibold">{business.name}</h3>
+          <h3 className="min-w-0 text-lg font-semibold [overflow-wrap:anywhere]">{business.name}</h3>
           <p className="text-sm text-muted-foreground">{business.description}</p>
 
           <div className="mt-2 flex flex-wrap gap-2">
@@ -72,19 +107,36 @@ export function BusinessDetailPanel({
           </p>
         </div>
 
-        <div className="shrink-0">
-          {!isActive ? (
-            <Button
-              type="button"
-              size="sm"
-              disabled={settingActive}
-              onClick={onSetActive}
-            >
-              {settingActive ? "Switching…" : "Use as active workspace"}
-            </Button>
-          ) : (
-            <Badge variant="default">Active workspace</Badge>
-          )}
+        <div className="flex shrink-0 flex-col items-stretch gap-2 sm:min-w-[11rem] sm:items-end">
+          <div className="flex flex-col gap-2 sm:items-end">
+            {!isActive ? (
+              <Button
+                type="button"
+                size="sm"
+                className="w-full sm:w-auto"
+                disabled={settingActive}
+                onClick={onSetActive}
+              >
+                {settingActive ? "Switching…" : "Use as active workspace"}
+              </Button>
+            ) : (
+              <Badge variant="default" className="w-fit sm:self-end">
+                Active workspace
+              </Badge>
+            )}
+            {canManage ? (
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                className="w-full sm:w-auto"
+                onClick={() => setEditOpen(true)}
+              >
+                <Pencil className="size-4" data-icon="inline-start" />
+                Edit business
+              </Button>
+            ) : null}
+          </div>
         </div>
       </div>
 
@@ -92,26 +144,25 @@ export function BusinessDetailPanel({
 
       <div>
         <h4 className="mb-2 text-sm font-medium">Members ({members.length})</h4>
+        <p className="mb-2 text-xs text-muted-foreground">
+          {canManage
+            ? "Owners and admins can change roles or remove other members."
+            : "Team members for this business."}
+        </p>
 
         {members.length === 0 ? (
           <p className="text-sm text-muted-foreground">No members returned.</p>
         ) : (
           <ul className="divide-y rounded-md border text-sm">
             {members.map((m) => (
-              <li
+              <BusinessMemberRow
                 key={m.id}
-                className="grid grid-cols-1 items-center gap-2 px-3 py-2 sm:grid-cols-[minmax(0,1fr)_auto]"
-              >
-                <div className="min-w-0">
-                  <p className="font-medium">{m.name}</p>
-                  <p className="truncate text-xs text-muted-foreground">
-                    {m.email}
-                  </p>
-                </div>
-                <Badge variant="outline" className="w-fit capitalize sm:justify-self-end">
-                  {m.role}
-                </Badge>
-              </li>
+                businessId={business.id}
+                member={m}
+                canManage={canManage}
+                isCurrentUser={user?.id === m.id}
+                onChanged={reload}
+              />
             ))}
           </ul>
         )}
@@ -119,17 +170,17 @@ export function BusinessDetailPanel({
 
       <div>
         <h4 className="mb-2 text-sm font-medium">
-          Your documents ({documentList.length})
+          Your documents ({documents.length})
         </h4>
         <p className="mb-2 text-xs text-muted-foreground">
           PDFs you uploaded for this business.
         </p>
 
-        {documentList.length === 0 ? (
+        {documents.length === 0 ? (
           <p className="text-sm text-muted-foreground">No documents uploaded yet.</p>
         ) : (
           <ul className="divide-y rounded-md border text-sm">
-            {documentList.map((doc) => (
+            {documents.map((doc) => (
               <li
                 key={doc.document_id}
                 className="grid grid-cols-1 items-center gap-2 px-3 py-2.5 sm:grid-cols-[minmax(0,1fr)_auto]"
@@ -140,32 +191,60 @@ export function BusinessDetailPanel({
                 >
                   {doc.original_filename}
                 </span>
-                <div className="flex shrink-0 flex-wrap items-center gap-3 sm:justify-self-end">
-                  <a
-                    href={doc.file_url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 text-primary hover:underline"
-                  >
-                    View
-                    <ExternalLink className="size-3.5" aria-hidden />
-                  </a>
-                  {/* <a
-                    href={doc.file_url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    download={doc.original_filename}
-                    className="inline-flex items-center gap-1 text-primary hover:underline"
-                  >
-                    Download
-                    <Download className="size-3.5" aria-hidden />
-                  </a> */}
-                </div>
+                <a
+                  href={getBusinessDocumentViewUrl(doc)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 text-primary hover:underline sm:justify-self-end"
+                >
+                  View
+                  <ExternalLink className="size-3.5" aria-hidden />
+                </a>
               </li>
             ))}
           </ul>
         )}
       </div>
+
+      {canManage ? (
+        <div className="flex flex-col gap-3">
+          <Separator />
+
+          <div className="rounded-lg border border-destructive/30 bg-destructive/5 p-4">
+            <p className="mt-1 text-xs text-muted-foreground">
+              Deleting removes this business and its data for all members.
+            </p>
+
+            <Button
+              type="button"
+              size="sm"
+              variant="destructive"
+              className="mt-3"
+              disabled={deleting}
+              onClick={() => void handleDeleteBusiness()}
+            >
+              {deleting ? (
+                <>
+                  <Loader2 className="animate-spin" data-icon="inline-start" />
+                  Deleting…
+                </>
+              ) : (
+                <>
+                  <Trash2 className="size-4" data-icon="inline-start" />
+                  Delete business
+                </>
+              )}
+            </Button>
+          </div>
+        </div>
+      ) : null}
+
+      <EditBusinessSheet
+        open={editOpen}
+        onOpenChange={setEditOpen}
+        business={business}
+        onUpdated={reload}
+      />
     </div>
   )
 }
