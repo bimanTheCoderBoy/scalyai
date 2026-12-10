@@ -15,6 +15,7 @@ from modules.business.application.dtos import (
 from modules.business.domain.exceptions import (
     BusinessCreationFailedException,
     BusinessDeletionFailedException,
+    BusinessDocumentDeletionFailedException,
     BusinessMemberDeletionFailedException,
     BusinessMemberUpdateFailedException,
     BusinessUpdateDetailsPatchFailedException,
@@ -62,6 +63,35 @@ async def get_business_document_by_business_id(
             raise UserNotFoundException()
 
         return await uow.business_document_service.get_by_user_business(user.id, business_id)
+
+
+@router.delete("/documents/{document_id}", response_model=BusinessDocumentResponseDTO)
+async def delete_business_document(
+    document_id: int,
+    request: Request,
+    uow: InfrastructureUnitOfWork = Depends(get_uow),
+):
+    clerk_id = request.state.user["sub"]
+
+    async with uow:
+        user = await uow.user_service.get_user_by_clerk_id(clerk_id=clerk_id)
+        if user is None:
+            raise UserNotFoundException()
+
+        try:
+            response = await uow.business_document_service.delete_document(
+                document_id, user.id
+            )
+            await uow.commit()
+        except BaseAppException:
+            await uow.rollback()
+            raise
+        except Exception as exc:
+            await uow.rollback()
+            logger.error(f"Error deleting business document {document_id}: {exc}")
+            raise BusinessDocumentDeletionFailedException() from exc
+
+        return response
 
 
 @router.post("/", response_model=ResponseBusinessDTO)

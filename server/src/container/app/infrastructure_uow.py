@@ -138,6 +138,8 @@ class InfrastructureUnitOfWork(BaseUnitOfWork):
         if self._business_document_service is None:
             self._business_document_service = BusinessDocumentService(
                 document_repo=self.business_document_repo,
+                storage_client=self.file_storage,
+                business_member_service=self.business_member_service,
             )
         return self._business_document_service
 
