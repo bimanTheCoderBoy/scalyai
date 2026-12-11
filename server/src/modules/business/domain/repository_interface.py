@@ -92,6 +92,10 @@ class IBusinessDocumentRepository(ABC):
     ) -> List[BusinessDocument]:
         pass
 
+    @abstractmethod
+    async def delete(self, document: BusinessDocument) -> None:
+        pass
+
 
 class IUploadSessionRepository(ABC):
     @abstractmethod

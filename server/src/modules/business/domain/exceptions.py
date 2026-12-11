@@ -145,6 +145,15 @@ class BusinessDocumentAccessDeniedException(BaseAppException):
         super().__init__(message, status_code)
 
 
+class BusinessDocumentDeletionFailedException(BaseAppException):
+    def __init__(
+        self,
+        message: str = "Failed to delete business document",
+        status_code: int = 500,
+    ):
+        super().__init__(message, status_code)
+
+
 class UploadSessionNotFoundException(BaseAppException):
     def __init__(
         self,
