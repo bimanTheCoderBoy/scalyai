@@ -64,3 +64,10 @@ class NotificationPubsubPublishError(BaseAppException):
     ):
         super().__init__(message, status_code)
 
+class InAppNotificationReadFailedException(BaseAppException):
+    def __init__(
+        self,
+        message: str = "Failed to read all notifications",
+        status_code: int = 500,
+    ):
+        super().__init__(message, status_code)

@@ -11,7 +11,15 @@ class IInAppNotificationCreateRepository(ABC):
 
 class IInAppNotificationGetRepository(ABC):
     @abstractmethod
-    async def get_notifications(self, user_id: int) -> list[Notification]:
+    async def get_notifications(self, user_id: int, limit: int, offset: int) -> list[Notification]:
+        pass
+    
+    @abstractmethod
+    async def read_all_notifications(self, user_id: int) -> bool:
+        pass
+    
+    @abstractmethod
+    async def unread_notification_count(self, user_id: int) -> int:
         pass
 
 

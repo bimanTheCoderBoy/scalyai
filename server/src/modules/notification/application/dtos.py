@@ -69,6 +69,11 @@ class NotificationResponseSchema(NotificationCreateSchema):
     updated_at: datetime = Field(
         ..., description="The date and time the notification was last updated"
     )
+    is_read: bool = Field(..., description="Whether the notification has been read")
 
     class Config:
         from_attributes = True
+
+class GetNotificationsResponseDTO(BaseModel):
+    notifications: list[NotificationResponseSchema] = Field(..., description="The notifications")
+    unread_notification_count: int = Field(..., description="The number of unread notifications")

@@ -1,6 +1,6 @@
 from enum import Enum
 
-from sqlalchemy import JSON, Enum as SAEnum, ForeignKey, String, Text
+from sqlalchemy import JSON, Enum as SAEnum, ForeignKey, String, Text, Boolean
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from shared.base_entity import Base, BaseModelMixin
@@ -33,5 +33,6 @@ class Notification(BaseModelMixin, Base):
     type: Mapped[NotificationType] = mapped_column(
         SAEnum(NotificationType), nullable=False
     )
+    is_read: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
 
     user = relationship("User", back_populates="notifications")

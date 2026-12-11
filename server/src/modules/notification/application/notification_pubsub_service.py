@@ -43,6 +43,7 @@ class NotificationPubsubService:
             id=-1,
             created_at=now,
             updated_at=now,
+            is_read=False,
         )
 
     async def publish(
