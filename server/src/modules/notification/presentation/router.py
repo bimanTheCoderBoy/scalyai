@@ -10,19 +10,20 @@ from container.app.infrastructure_uow import InfrastructureUnitOfWork
 from container.app.dependencies import get_uow, get_notification_sse_stream_service
 from modules.notification.domain.exceptions import InAppNotificationGetFailedException, UserNotFoundToGetNotificationsException
 from fastapi.security import HTTPBearer
+from fastapi import Query
 router = APIRouter(prefix="/api/v1/notifications", tags=["notifications"], dependencies=[Depends(HTTPBearer())])
 
 
 #Get notifications for the user in side the Webapp
 @router.get("/", response_model=List[NotificationResponseSchema])
-async def get_in_app_notifications_by_user_id(request: Request, uow: InfrastructureUnitOfWork = Depends(get_uow)):
+async def get_in_app_notifications_by_user_id(request: Request,limit: int = Query(50, ge=1, le=100), offset: int = Query(0, ge=0), uow: InfrastructureUnitOfWork = Depends(get_uow)):
     
     user_clerk_id = request.state.user["sub"]
     async with uow:
         user = await uow.user_service.get_user_by_clerk_id(clerk_id=user_clerk_id)
         if not user:
             raise UserNotFoundToGetNotificationsException()
-        notifications = await uow.in_app_notification_get_service.get_notifications(user_id=user.id)
+        notifications = await uow.in_app_notification_get_service.get_notifications(user_id=user.id, limit=limit, offset=offset)
         try:
             await uow.commit()
         except Exception:

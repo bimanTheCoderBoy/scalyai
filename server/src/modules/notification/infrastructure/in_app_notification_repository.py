@@ -27,7 +27,7 @@ class InAppNotificationRepository(IInAppNotificationCreateRepository, IInAppNoti
             logger.error(f"IntegrityError while creating notification: {e}")
             raise NotificationCreationFailedException()
 
-    async def get_notifications(self, user_id: int) -> list[Notification]:
-        stmt = select(Notification).where(Notification.user_id == user_id)
+    async def get_notifications(self, user_id: int, limit: int, offset: int) -> list[Notification]:
+        stmt = select(Notification).where(Notification.user_id == user_id).order_by(Notification.created_at.desc()).limit(limit).offset(offset)
         result = await self.db.execute(stmt)
         return list(result.scalars().all())
