@@ -63,6 +63,10 @@ class BusinessDocumentRepository(IBusinessDocumentRepository):
         result = await self.db.execute(stmt)
         return list(result.scalars().all())
 
+    async def delete(self, document: BusinessDocument) -> None:
+        await self.db.delete(document)
+        await self.db.flush()
+
     async def get_by_storage_public_id(
         self, storage_public_id: str
     ) -> Optional[BusinessDocument]:

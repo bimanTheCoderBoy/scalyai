@@ -93,6 +93,10 @@ class IBusinessDocumentRepository(ABC):
         pass
 
     @abstractmethod
+    async def delete(self, document: BusinessDocument) -> None:
+        pass
+
+    @abstractmethod
     async def get_by_storage_public_id(
         self, storage_public_id: str
     ) -> Optional[BusinessDocument]:
