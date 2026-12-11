@@ -41,9 +41,9 @@ class BusinessDocumentRepository(IBusinessDocumentRepository):
         result = await self.db.execute(stmt)
         return result.scalar_one_or_none()
 
-    async def get_by_user_business(self, user_id: int, business_id: int) -> List[BusinessDocument]:
+    async def get_by_user_business(self, business_id: int) -> List[BusinessDocument]:
         stmt = select(BusinessDocument).where(
-            BusinessDocument.user_id == user_id,
+            # BusinessDocument.user_id == user_id,
             BusinessDocument.business_id == business_id,
         )
         result = await self.db.execute(stmt)
@@ -66,3 +66,12 @@ class BusinessDocumentRepository(IBusinessDocumentRepository):
     async def delete(self, document: BusinessDocument) -> None:
         await self.db.delete(document)
         await self.db.flush()
+
+    async def get_by_storage_public_id(
+        self, storage_public_id: str
+    ) -> Optional[BusinessDocument]:
+        stmt = select(BusinessDocument).where(
+            BusinessDocument.storage_public_id == storage_public_id
+        )
+        result = await self.db.execute(stmt)
+        return result.scalar_one_or_none()
