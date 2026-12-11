@@ -7,6 +7,7 @@ from modules.business.domain.exceptions import (
     BusinessDocumentNotFoundException,
     BusinessDocumentStorageFailedException,
     YouAreNotAllowedToAccessThisBusiness,
+    BusinessMemberNotFoundException,
 )
 from modules.business.domain.repository_interface import IBusinessDocumentRepository
 from shared.infrastructure.storage.errors import StorageOperationError
@@ -31,7 +32,10 @@ class BusinessDocumentService:
     async def get_by_user_business(
         self, user_id: int, business_id: int
     ) -> List[BusinessDocumentResponseDTO]:
-        documents = await self._document_repo.get_by_user_business(user_id, business_id)
+        is_member = await self._business_member_service.is_user_a_member_of_business(business_id, user_id)
+        if not is_member:
+            raise BusinessMemberNotFoundException()
+        documents = await self._document_repo.get_by_user_business(business_id)
         if len(documents) == 0:
             raise BusinessDocumentNotFoundException()
         return [self.to_response_dto(document) for document in documents]
