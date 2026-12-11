@@ -11,6 +11,7 @@ export {
   getBusinessMembers,
   getBusinessDocumentViewUrl,
   getBusinessDocumentsForUser,
+  deleteBusinessDocument,
   patchBusiness,
   patchBusinessMember,
 } from "@/api/business"

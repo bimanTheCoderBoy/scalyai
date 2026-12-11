@@ -117,3 +117,12 @@ export function getBusinessDocumentViewUrl(doc: BusinessDocument): string {
   }
   return doc.file_url
 }
+
+export async function deleteBusinessDocument(
+  documentId: number
+): Promise<BusinessDocument> {
+  return apiRequest(
+    () => apiClient.delete<BusinessDocument>(`${BUSINESS_BASE}/documents/${documentId}`),
+    "Failed to delete document"
+  )
+}
