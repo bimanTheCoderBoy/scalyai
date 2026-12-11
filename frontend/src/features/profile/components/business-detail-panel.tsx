@@ -14,7 +14,7 @@ import { canManageBusiness } from "@/features/profile/logic/business-access"
 import { useSelectedBusinessDetail } from "@/features/profile/logic/use-selected-business-detail"
 import { useWorkspace } from "@/features/workspace/logic/workspace-context"
 import type { BusinessMembership } from "@/schemas/business"
-
+import { BusinessDocumentRow } from "@/features/profile/components/business-document-row"
 function formatDate(iso: string) {
   try {
     return new Intl.DateTimeFormat(undefined, {
@@ -169,11 +169,11 @@ export function BusinessDetailPanel({
       </div>
 
       <div>
-        <h4 className="mb-2 text-sm font-medium">
-          Your documents ({documents.length})
-        </h4>
-        <p className="mb-2 text-xs text-muted-foreground">
+      <p className="mb-2 text-xs text-muted-foreground">
           PDFs you uploaded for this business.
+          {canManage
+            ? " Owners and admins can remove documents."
+            : null}
         </p>
 
         {documents.length === 0 ? (
@@ -181,26 +181,12 @@ export function BusinessDetailPanel({
         ) : (
           <ul className="divide-y rounded-md border text-sm">
             {documents.map((doc) => (
-              <li
+              <BusinessDocumentRow
                 key={doc.document_id}
-                className="grid grid-cols-1 items-center gap-2 px-3 py-2.5 sm:grid-cols-[minmax(0,1fr)_auto]"
-              >
-                <span
-                  className="min-w-0 truncate font-medium"
-                  title={doc.original_filename}
-                >
-                  {doc.original_filename}
-                </span>
-                <a
-                  href={getBusinessDocumentViewUrl(doc)}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 text-primary hover:underline sm:justify-self-end"
-                >
-                  View
-                  <ExternalLink className="size-3.5" aria-hidden />
-                </a>
-              </li>
+                doc={doc}
+                canDelete={canManage}
+                onDeleted={reload}
+              />
             ))}
           </ul>
         )}
