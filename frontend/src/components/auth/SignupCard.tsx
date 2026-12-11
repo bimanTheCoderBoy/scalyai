@@ -24,7 +24,8 @@ export function SignupCard({ onClickLogin }: SignupCardProps) {
   const { signUp, setActive, isLoaded } = useSignUp()
   const navigate = useNavigate()
 
-//   const [username, setUsername] = useState("")
+  const [firstName, setFirstName] = useState("")
+  const [lastName, setLastName] = useState("")
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
   const [confirmPassword, setConfirmPassword] = useState("")
@@ -49,7 +50,8 @@ export function SignupCard({ onClickLogin }: SignupCardProps) {
 
     try {
       await signUp.create({
-        // username,
+        firstName: firstName.trim(),
+        lastName: lastName.trim(),
         emailAddress: email,
         password,
       })
@@ -166,18 +168,40 @@ export function SignupCard({ onClickLogin }: SignupCardProps) {
 
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-5">
-            {/* <div className="space-y-2">
-              <Label htmlFor="username">Username</Label>
-              <Input
-                id="username"
-                placeholder="yourname"
-                className="bg-background/50 backdrop-blur-sm"
-                value={username}
-                onChange={(e) => { setUsername(e.target.value); clearError() }}
-                required
-                disabled={loading}
-              />
-            </div> */}
+            <div className="grid grid-cols-2 gap-3">
+              <div className="space-y-2">
+                <Label htmlFor="firstName">First name</Label>
+                <Input
+                  id="firstName"
+                  placeholder="Jane"
+                  className="bg-background/50 backdrop-blur-sm"
+                  value={firstName}
+                  onChange={(e) => {
+                    setFirstName(e.target.value)
+                    clearError()
+                  }}
+                  autoComplete="given-name"
+                  required
+                  disabled={loading}
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="lastName">Last name</Label>
+                <Input
+                  id="lastName"
+                  placeholder="Doe"
+                  className="bg-background/50 backdrop-blur-sm"
+                  value={lastName}
+                  onChange={(e) => {
+                    setLastName(e.target.value)
+                    clearError()
+                  }}
+                  autoComplete="family-name"
+                  required
+                  disabled={loading}
+                />
+              </div>
+            </div>
 
             <div className="space-y-2">
               <Label htmlFor="email">Email</Label>
