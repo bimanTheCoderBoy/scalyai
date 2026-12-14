@@ -1,5 +1,5 @@
 // features/profile/logic/use-selected-business-detail.ts
-import { useEffect, useState } from "react"
+import { useCallback, useEffect, useState } from "react"
 import {
   getBusinessById,
   getBusinessMembers,
@@ -19,8 +19,12 @@ export type BusinessDetailState =
     }
   | { status: "error"; message: string }
 
-export function useSelectedBusinessDetail(businessId: number | null): BusinessDetailState {
+export type BusinessDetailResult = BusinessDetailState & { reload: () => void }
+
+export function useSelectedBusinessDetail(businessId: number | null): BusinessDetailResult {
   const [state, setState] = useState<BusinessDetailState>({ status: "idle" })
+  const [version, setVersion] = useState(0)
+  const reload = useCallback(() => setVersion(v => v + 1), [])
 
   useEffect(() => {
     if (businessId == null) {
@@ -51,7 +55,7 @@ export function useSelectedBusinessDetail(businessId: number | null): BusinessDe
     return () => {
       cancelled = true
     }
-  }, [businessId])
+  }, [businessId, version])
 
-  return state
+  return { ...state, reload }
 }

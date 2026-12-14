@@ -125,6 +125,7 @@ export function CreateBusinessSheet({
               value={form.description}
               onChange={(e) => setForm((p) => ({ ...p, description: e.target.value }))}
               rows={3}
+              className="min-h-24 max-h-[40vh] w-full resize-y overflow-y-auto overflow-x-hidden"
             />
           </div>
 

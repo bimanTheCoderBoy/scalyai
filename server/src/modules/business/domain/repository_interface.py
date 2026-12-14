@@ -82,7 +82,7 @@ class IBusinessDocumentRepository(ABC):
 
     @abstractmethod
     async def get_by_user_business(
-        self, user_id: int, business_id: int
+        self, business_id: int
     ) -> List[BusinessDocument]:
         pass
 
@@ -94,6 +94,12 @@ class IBusinessDocumentRepository(ABC):
 
     @abstractmethod
     async def delete(self, document: BusinessDocument) -> None:
+        pass
+
+    @abstractmethod
+    async def get_by_storage_public_id(
+        self, storage_public_id: str
+    ) -> Optional[BusinessDocument]:
         pass
 
 

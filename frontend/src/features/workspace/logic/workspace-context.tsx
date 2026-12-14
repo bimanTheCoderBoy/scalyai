@@ -1,4 +1,12 @@
-import * as React from "react"
+import {
+  useCallback,
+  useContext,
+  useState,
+  useEffect,
+  useMemo,
+  createContext,
+  type ReactNode,
+} from "react"
 import { useAuth } from "@clerk/react"
 
 import type { BusinessDetails } from "@/schemas/business"
@@ -6,20 +14,21 @@ import {
   bootstrapWorkspace,
   switchActiveBusiness,
 } from "@/features/workspace/logic/use-workspace-bootstrap"
-import { writeStoredActiveBusinessId } from "@/features/workspace/logic/workspace-storage"
+import { clearStoredActiveBusinessId, writeStoredActiveBusinessId } from "@/features/workspace/logic/workspace-storage"
 import type { WorkspaceContextValue } from "@/features/workspace/logic/workspace-types"
 
-const WorkspaceContext = React.createContext<WorkspaceContextValue | null>(null)
+const WorkspaceContext = createContext<WorkspaceContextValue | null>(null)
 
-function WorkspaceProvider({ children }: { children: React.ReactNode }) {
+function WorkspaceProvider({ children }: { children: ReactNode }) {
   const { isLoaded, isSignedIn } = useAuth()
-  const [state, setState] = React.useState<
+  const [state, setState] = useState<
     Omit<
       WorkspaceContextValue,
       | "setActiveBusinessId"
       | "registerCreatedBusiness"
       | "applyBusinessDetails"
       | "refresh"
+      | "unregisterDeletedBusiness"
     >
   >({
     status: "idle",
@@ -30,7 +39,7 @@ function WorkspaceProvider({ children }: { children: React.ReactNode }) {
     activeBusiness: null,
   })
 
-  const refresh = React.useCallback(async () => {
+  const refresh = useCallback(async () => {
     setState((prev) => ({ ...prev, status: "loading", error: null }))
     const result = await bootstrapWorkspace()
     setState((prev) => {
@@ -56,7 +65,7 @@ function WorkspaceProvider({ children }: { children: React.ReactNode }) {
     })
   }, [])
 
-  const applyBusinessDetails = React.useCallback((business: BusinessDetails) => {
+  const applyBusinessDetails = useCallback((business: BusinessDetails) => {
     setState((prev) => ({
       ...prev,
       activeBusiness:
@@ -74,7 +83,7 @@ function WorkspaceProvider({ children }: { children: React.ReactNode }) {
     }))
   }, [])
 
-  const registerCreatedBusiness = React.useCallback((business: BusinessDetails) => {
+  const registerCreatedBusiness = useCallback((business: BusinessDetails) => {
     writeStoredActiveBusinessId(business.id)
     setState((prev) => {
       const hasMember = prev.memberships.some((m) => m.id === business.id)
@@ -111,7 +120,31 @@ function WorkspaceProvider({ children }: { children: React.ReactNode }) {
     })
   }, [])
 
-  const setActiveBusinessId = React.useCallback(async (businessId: number) => {
+  const unregisterDeletedBusiness = useCallback((businessId: number) => {
+    setState((prev) => {
+      const memberships = prev.memberships.filter((m) => m.id !== businessId)
+      const wasActive = prev.activeBusinessId === businessId
+      let activeBusinessId = prev.activeBusinessId
+      let activeBusiness = prev.activeBusiness
+      if (wasActive) {
+        activeBusinessId = memberships[0]?.id ?? null
+        activeBusiness = null
+        if (activeBusinessId != null) {
+          writeStoredActiveBusinessId(activeBusinessId)
+        } else {
+          clearStoredActiveBusinessId()
+        }
+      }
+      return {
+        ...prev,
+        memberships,
+        activeBusinessId,
+        activeBusiness: wasActive ? activeBusiness : prev.activeBusiness,
+      }
+    })
+  }, [])
+
+  const setActiveBusinessId = useCallback(async (businessId: number) => {
     setState((prev) => ({ ...prev, status: "loading", error: null }))
     try {
       const next = await switchActiveBusiness(businessId)
@@ -132,7 +165,7 @@ function WorkspaceProvider({ children }: { children: React.ReactNode }) {
     }
   }, [])
 
-  React.useEffect(() => {
+  useEffect(() => {
     if (!isLoaded || !isSignedIn) {
       setState({
         status: "idle",
@@ -147,15 +180,23 @@ function WorkspaceProvider({ children }: { children: React.ReactNode }) {
     void refresh()
   }, [isLoaded, isSignedIn, refresh])
 
-  const value = React.useMemo<WorkspaceContextValue>(
+  const value = useMemo<WorkspaceContextValue>(
     () => ({
       ...state,
       setActiveBusinessId,
       registerCreatedBusiness,
       applyBusinessDetails,
       refresh,
+      unregisterDeletedBusiness,
     }),
-    [state, setActiveBusinessId, registerCreatedBusiness, applyBusinessDetails, refresh]
+    [
+      state,
+      setActiveBusinessId,
+      registerCreatedBusiness,
+      applyBusinessDetails,
+      refresh,
+      unregisterDeletedBusiness,
+    ]
   )
 
   return (
@@ -166,7 +207,7 @@ function WorkspaceProvider({ children }: { children: React.ReactNode }) {
 }
 
 function useWorkspace() {
-  const ctx = React.useContext(WorkspaceContext)
+  const ctx = useContext(WorkspaceContext)
   if (!ctx) {
     throw new Error("useWorkspace must be used within WorkspaceProvider")
   }
