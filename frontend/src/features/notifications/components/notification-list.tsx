@@ -1,11 +1,16 @@
 import { Loader2 } from "lucide-react"
+import { Link } from "react-router-dom"
 
 import { Button } from "@/components/ui/button"
-import { useNotifications } from "@/features/notifications/logic"
+import { APP_ROUTES } from "@/features/layout/logic/app-routes"
+import { useReceivedInvitations } from "@/features/invitations/logic/use-received-invitations"
 import { NotificationItem } from "@/features/notifications/components/notification-item"
+import { useNotifications } from "@/features/notifications/logic"
 
+/** Renders the bell dropdown list with optional link to the full Invitations page. */
 export function NotificationList() {
   const { status, error, notifications, refresh } = useNotifications()
+  const received = useReceivedInvitations()
 
   if (status === "loading" || status === "idle") {
     return (
@@ -36,10 +41,26 @@ export function NotificationList() {
   }
 
   return (
-    <ul className="max-h-80 overflow-y-auto">
-      {notifications.map((n) => (
-        <NotificationItem key={n.id} notification={n} />
-      ))}
-    </ul>
+    <>
+      <ul className="max-h-80 overflow-y-auto">
+        {notifications.map((n) => (
+          <NotificationItem
+            key={n.id}
+            notification={n}
+            receivedInvitations={received.items}
+            onRefreshReceived={received.refresh}
+            onActionComplete={refresh}
+          />
+        ))}
+      </ul>
+      <div className="border-t px-3 py-2">
+        <Link
+          to={`${APP_ROUTES.profile}/invitations`}
+          className="text-xs font-medium text-primary underline-offset-4 hover:underline"
+        >
+          View all invitations
+        </Link>
+      </div>
+    </>
   )
 }

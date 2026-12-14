@@ -1,7 +1,7 @@
 import { useState } from "react"
 import { useSignUp } from "@clerk/react/legacy"
 import { useNavigate } from "react-router-dom"
-import { Loader2 } from "lucide-react"
+import { Loader2, Eye, EyeOff } from "lucide-react"
 import { FcGoogle } from "react-icons/fc"
 import { Button } from "@/components/ui/button"
 import {
@@ -33,6 +33,7 @@ export function SignupCard({ onClickLogin }: SignupCardProps) {
   const [error, setError] = useState("")
   const [loading, setLoading] = useState(false)
   const [pendingVerification, setPendingVerification] = useState(false)
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false)
 
   const clearError = () => setError("")
 
@@ -103,7 +104,7 @@ export function SignupCard({ onClickLogin }: SignupCardProps) {
   if (pendingVerification) {
     return (
       <div className="min-h-screen min-w-screen flex items-center justify-center bg-background relative">
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(29,158,117,0.14),transparent_60%)]" />
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,var(--hero-glow),transparent_60%)]" />
 
         <Card className="w-full max-w-md relative backdrop-blur-xl bg-card/80 border border-border/50 shadow-2xl">
           <CardHeader className="space-y-2 text-center">
@@ -151,7 +152,7 @@ export function SignupCard({ onClickLogin }: SignupCardProps) {
 
   return (
     <div className="min-h-screen min-w-screen flex items-center justify-center bg-background relative">
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(29,158,117,0.14),transparent_60%)]" />
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,var(--hero-glow),transparent_60%)]" />
 
       <Card className="w-full max-w-md relative backdrop-blur-xl bg-card/80 border border-border/50 shadow-2xl">
         <CardHeader className="space-y-2 text-center">
@@ -231,17 +232,37 @@ export function SignupCard({ onClickLogin }: SignupCardProps) {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="confirm">Confirm Password</Label>
-              <Input
-                id="confirm"
-                type="password"
-                className="bg-background/50 backdrop-blur-sm"
-                value={confirmPassword}
-                onChange={(e) => { setConfirmPassword(e.target.value); clearError() }}
-                required
-                disabled={loading}
-              />
-            </div>
+                <Label htmlFor="confirm">Confirm Password</Label>
+
+                <div className="relative">
+                  <Input
+                    id="confirm"
+                    type={showConfirmPassword ? "text" : "password"}
+                    className="bg-background/50 backdrop-blur-sm pr-10"
+                    value={confirmPassword}
+                    onChange={(e) => {
+                      setConfirmPassword(e.target.value)
+                      clearError()
+                    }}
+                    required
+                    disabled={loading}
+                  />
+
+                  <button
+                    type="button"
+                    onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                    disabled={loading}
+                    aria-label={showConfirmPassword ? "Hide password" : "Show password"}
+                  >
+                    {showConfirmPassword ? (
+                      <EyeOff className="h-4 w-4" />
+                    ) : (
+                      <Eye className="h-4 w-4" />
+                    )}
+                  </button>
+                </div>
+              </div>
 
             {error && (
               <p className="text-sm text-destructive">{error}</p>

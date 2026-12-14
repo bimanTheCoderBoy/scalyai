@@ -18,11 +18,17 @@ createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <ClerkProvider publishableKey={PUBLISHABLE_KEY} afterSignOutUrl="/"
 signInUrl="/login" signUpUrl="/signup" signInForceRedirectUrl="/">
-      <ThemeProvider attribute="class" defaultTheme="dark" enableSystem>
-        <TooltipProvider delayDuration={0}>
-          <RouterProvider router={router} />
-          <Toaster />
-        </TooltipProvider>
+      <ThemeProvider 
+        attribute="class" 
+        defaultTheme="dark" 
+        enableSystem
+        storageKey="theme"
+        disableTransitionOnChange //reduce flickering when toggling theme
+      >
+          <TooltipProvider delayDuration={0}>
+            <RouterProvider router={router} />
+            <Toaster />
+          </TooltipProvider>
       </ThemeProvider>
     </ClerkProvider>
   </StrictMode>,

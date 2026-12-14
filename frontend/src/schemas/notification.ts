@@ -2,7 +2,11 @@
  * Mirrors server `NotificationType` and `NotificationChannel` enums.
  * Keep values identical to `server/.../domain/entity.py`.
  */
-export type NotificationType = "invitation"
+export type NotificationType = 
+    |"invitation"
+    | "invitation_accepted"
+    | "invitation_rejected"
+    | "invitation_cancelled"
 
 export type NotificationChannel = "inApp" | "email"
 

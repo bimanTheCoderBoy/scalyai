@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react"
+import { Link } from "react-router-dom"
 import { Plus } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
@@ -7,6 +8,7 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { BusinessDetailPanel } from "@/features/profile/components/business-detail-panel"
 import { BusinessSummaryCard } from "@/features/profile/components/business-summary-card"
 import { CreateBusinessSheet } from "@/features/workspace/components/create-business-sheet"
+import { APP_ROUTES } from "@/features/layout/logic/app-routes"
 import { useWorkspace } from "@/features/workspace/logic/workspace-context"
 
 export function ProfileMyBusinessSection() {
@@ -73,7 +75,13 @@ export function ProfileMyBusinessSection() {
           <h2 className="text-lg font-semibold tracking-tight">My business</h2>
           <p className="text-sm text-muted-foreground">
             All businesses you belong to. Select one to manage members and
-            documents.
+            documents.{" "}
+            <Link
+              to={`${APP_ROUTES.profile}/invitations`}
+              className="text-primary underline-offset-4 hover:underline"
+            >
+              View invitations
+            </Link>
           </p>
         </div>
         <Button
