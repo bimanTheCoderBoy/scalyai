@@ -7,6 +7,7 @@ import { toast } from "sonner"
 import { deleteBusinessDocument, getBusinessDocumentViewUrl } from "@/api/business"
 import { Button } from "@/components/ui/button"
 import type { BusinessDocument } from "@/schemas/fileUpload"
+import { ConfirmDialog } from "@/components/confirm-dialog"
 
 type Props = {
   doc: BusinessDocument
@@ -17,18 +18,15 @@ type Props = {
 /** One business PDF row: view link and optional delete for owners/admins. */
 export function BusinessDocumentRow({ doc, canDelete, onDeleted }: Props) {
   const [busy, setBusy] = useState(false)
+  const [ deleteOpen, setDeleteOpen ] = useState(false)
 
-  async function handleDelete() {
-    const ok = window.confirm(
-      `Delete "${doc.original_filename}"? This cannot be undone.`
-    )
-    if (!ok) return
-
+  async function handleConfirmDelete() {
     setBusy(true)
     try {
       await deleteBusinessDocument(doc.document_id)
       toast.success("Document deleted")
       onDeleted()
+      setDeleteOpen(false)
     } catch (error) {
       const message =
         error instanceof Error ? error.message : "Failed to delete document"
@@ -39,6 +37,7 @@ export function BusinessDocumentRow({ doc, canDelete, onDeleted }: Props) {
   }
 
   return (
+    <>
     <li className="grid grid-cols-1 items-center gap-2 px-3 py-2.5 sm:grid-cols-[minmax(0,1fr)_auto]">
       <span
         className="min-w-0 truncate font-medium"
@@ -65,7 +64,7 @@ export function BusinessDocumentRow({ doc, canDelete, onDeleted }: Props) {
             variant="destructive"
             disabled={busy}
             aria-label={`Delete ${doc.original_filename}`}
-            onClick={() => void handleDelete()}
+            onClick={() => setDeleteOpen(true)}
           >
             {busy ? (
               <Loader2 className="size-4 animate-spin" aria-hidden />
@@ -76,5 +75,20 @@ export function BusinessDocumentRow({ doc, canDelete, onDeleted }: Props) {
         ) : null}
       </div>
     </li>
+
+      <ConfirmDialog
+        open={deleteOpen}
+        onOpenChange={setDeleteOpen}
+        title="Delete this document?"
+        description={
+          <>
+            Delete &quot;{doc.original_filename}&quot;? This cannot be undone.
+          </>
+        }
+        confirmLabel="Delete"
+        busy={busy}
+        onConfirm={handleConfirmDelete}
+      />
+    </>
   )
 }

@@ -15,6 +15,7 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import type { BusinessMember, BusinessUserRole } from "@/schemas/business"
+import { ConfirmDialog } from "@/components/confirm-dialog"
 
 const ROLES: BusinessUserRole[] = ["owner", "admin", "member"]
 
@@ -34,6 +35,8 @@ export function BusinessMemberRow({
   onChanged,
 }: Props) {
   const [busy, setBusy] = useState(false)
+  const [ removeOpen, setRemoveOpen ] = useState(false)
+  const memberLabel = member.name || member.email || "this member"
 
   async function handleRoleChange(nextRole: string) {
     const role = nextRole as BusinessUserRole
@@ -53,18 +56,13 @@ export function BusinessMemberRow({
     }
   }
 
-  async function handleRemove() {
-    const label = member.name || member.email || "this member"
-    const ok = window.confirm(
-      `Remove ${label} from this business? They will lose access.`
-    )
-    if (!ok) return
-
+  async function handleConfirmRemove() {
     setBusy(true)
     try {
       await deleteBusinessMember(businessId, member.id)
       toast.success("Member removed")
       onChanged()
+      setRemoveOpen(false)
     } catch (error) {
       const message =
         error instanceof Error ? error.message : "Failed to remove member"
@@ -77,6 +75,7 @@ export function BusinessMemberRow({
   const showActions = canManage && !isCurrentUser
 
   return (
+    <>
     <li className="grid grid-cols-1 items-center gap-3 px-3 py-2.5 sm:grid-cols-[minmax(0,1fr)_auto]">
       <div className="min-w-0">
         <p className="font-medium">
@@ -115,7 +114,7 @@ export function BusinessMemberRow({
               variant="destructive"
               disabled={busy}
               aria-label={`Remove ${member.name}`}
-              onClick={() => void handleRemove()}
+              onClick={() => setRemoveOpen(true)}
             >
               {busy ? (
                 <Loader2 className="size-4 animate-spin" aria-hidden />
@@ -131,5 +130,20 @@ export function BusinessMemberRow({
         )}
       </div>
     </li>
+
+    <ConfirmDialog
+      open={removeOpen}
+      onOpenChange={setRemoveOpen}
+      title="Remove this member?"
+      description={
+        <>
+          Remove {memberLabel} from this business? They will lose access.
+        </>
+      }
+      confirmLabel="Remove"
+      busy={busy}
+      onConfirm={handleConfirmRemove}
+    />
+    </>
   )
 }

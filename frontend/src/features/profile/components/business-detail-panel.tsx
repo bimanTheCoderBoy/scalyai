@@ -15,6 +15,8 @@ import { useSelectedBusinessDetail } from "@/features/profile/logic/use-selected
 import { useWorkspace } from "@/features/workspace/logic/workspace-context"
 import type { BusinessMembership } from "@/schemas/business"
 import { BusinessDocumentRow } from "@/features/profile/components/business-document-row"
+import { BusinessPendingInvitations } from "@/features/invitations/components/business-pending-invitations"
+import { ConfirmDialog } from "@/components/confirm-dialog"
 function formatDate(iso: string) {
   try {
     return new Intl.DateTimeFormat(undefined, {
@@ -45,6 +47,7 @@ export function BusinessDetailPanel({
   const detail = useSelectedBusinessDetail(membership.id)
   const [editOpen, setEditOpen] = useState(false)
   const [deleting, setDeleting] = useState(false)
+  const [ deleteConfirmOpen, setDeleteConfirmOpen ] = useState(false)
 
   const canManage = canManageBusiness(membership.role)
 
@@ -67,17 +70,13 @@ export function BusinessDetailPanel({
 
   const { business, members, documents, reload } = detail
 
-  async function handleDeleteBusiness() {
-    const ok = window.confirm(
-      `Delete "${business.name}" permanently? This cannot be undone.`
-    )
-    if (!ok) return
-
+  async function handleConfirmDeleteBusiness() {
     setDeleting(true)
     try {
       await deleteBusiness(business.id)
       onBusinessDeleted?.(business.id)
       toast.success("Business deleted")
+      setDeleteConfirmOpen(false)
     } catch (err) {
       const message =
         err instanceof Error ? err.message : "Failed to delete business"
@@ -166,6 +165,14 @@ export function BusinessDetailPanel({
             ))}
           </ul>
         )}
+
+        <div className="mt-4">
+          <BusinessPendingInvitations
+            businessId={business.id}
+            businessName={business.name}
+            canManage={canManage}
+          />
+        </div>
       </div>
 
       <div>
@@ -207,7 +214,7 @@ export function BusinessDetailPanel({
               variant="destructive"
               className="mt-3"
               disabled={deleting}
-              onClick={() => void handleDeleteBusiness()}
+              onClick={() => setDeleteConfirmOpen(true)}
             >
               {deleting ? (
                 <>
@@ -230,6 +237,22 @@ export function BusinessDetailPanel({
         onOpenChange={setEditOpen}
         business={business}
         onUpdated={reload}
+      />
+
+      <ConfirmDialog
+        open={deleteConfirmOpen}
+        onOpenChange={setDeleteConfirmOpen}
+        title="Delete this business?"
+        description={
+          <>
+            Delete &quot;{business.name}&quot; permanently? This cannot be undone.
+          </>
+        }
+        cancelLabel="Cancel"
+        confirmLabel="Delete business"
+        confirmVariant="destructive"
+        busy={deleting}
+        onConfirm={handleConfirmDeleteBusiness}
       />
     </div>
   )
