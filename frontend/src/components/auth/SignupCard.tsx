@@ -1,7 +1,7 @@
 import { useState } from "react"
 import { useSignUp } from "@clerk/react/legacy"
 import { useNavigate } from "react-router-dom"
-import { Loader2 } from "lucide-react"
+import { Loader2, Eye, EyeOff } from "lucide-react"
 import { FcGoogle } from "react-icons/fc"
 import { Button } from "@/components/ui/button"
 import {
@@ -33,6 +33,7 @@ export function SignupCard({ onClickLogin }: SignupCardProps) {
   const [error, setError] = useState("")
   const [loading, setLoading] = useState(false)
   const [pendingVerification, setPendingVerification] = useState(false)
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false)
 
   const clearError = () => setError("")
 
@@ -231,17 +232,37 @@ export function SignupCard({ onClickLogin }: SignupCardProps) {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="confirm">Confirm Password</Label>
-              <Input
-                id="confirm"
-                type="password"
-                className="bg-background/50 backdrop-blur-sm"
-                value={confirmPassword}
-                onChange={(e) => { setConfirmPassword(e.target.value); clearError() }}
-                required
-                disabled={loading}
-              />
-            </div>
+                <Label htmlFor="confirm">Confirm Password</Label>
+
+                <div className="relative">
+                  <Input
+                    id="confirm"
+                    type={showConfirmPassword ? "text" : "password"}
+                    className="bg-background/50 backdrop-blur-sm pr-10"
+                    value={confirmPassword}
+                    onChange={(e) => {
+                      setConfirmPassword(e.target.value)
+                      clearError()
+                    }}
+                    required
+                    disabled={loading}
+                  />
+
+                  <button
+                    type="button"
+                    onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                    disabled={loading}
+                    aria-label={showConfirmPassword ? "Hide password" : "Show password"}
+                  >
+                    {showConfirmPassword ? (
+                      <EyeOff className="h-4 w-4" />
+                    ) : (
+                      <Eye className="h-4 w-4" />
+                    )}
+                  </button>
+                </div>
+              </div>
 
             {error && (
               <p className="text-sm text-destructive">{error}</p>
