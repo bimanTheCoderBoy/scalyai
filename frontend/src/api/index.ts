@@ -28,6 +28,15 @@ export {
 } from "@/api/upload"
 export type { UploadBusinessDocumentsResult } from "@/api/upload"
 
+export {
+  acceptInvitation,
+  cancelInvitation,
+  getReceivedInvitations,
+  getSentInvitations,
+  rejectInvitation,
+  sendInvitation,
+} from "@/api/invitations"
+
 export { getInAppNotifications } from "@/api/notifications"
 export { connectInAppNotificationStream } from "@/api/notifications-sse"
 export type { NotificationSSEHandlers } from "@/api/notifications-sse"
