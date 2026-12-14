@@ -89,6 +89,9 @@
 
   /* -- Surface hover: slightly lighter bg for row/card hover effects */
   --surface-hover: oklch(0.95 0 0);
+
+  /* -- Auth / marketing hero radial glow (tracks primary token) */
+  --hero-glow: color-mix(in oklch, var(--primary) 14%, transparent);
 }
 
 /* ============================================================
@@ -173,6 +176,8 @@
      Slightly lighter than card bg so hovered rows stand out
      Use with: hover:bg-surface-hover */
   --surface-hover: oklch(0.18 0.014 155);
+
+  --hero-glow: color-mix(in oklch, var(--primary) 14%, transparent);
 }
 
 /* ============================================================
@@ -238,7 +243,24 @@
   --radius-2xl: calc(var(--radius) * 1.8);
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
+
+  --color-hero-glow: var(--hero-glow);
 }
+
+
+/* ==========================================================
+   Hide scrollbar
+   ===========================================================*/
+
+   /* Hide scrollbar but keep scrolling functional */
+.hide-scrollbar {
+   scrollbar-width: none; /* Firefox */
+   -ms-overflow-style: none; /* IE and Edge */
+ }
+ 
+ .hide-scrollbar::-webkit-scrollbar {
+   display: none; /* Chrome, Safari, Opera */
+ }
 
 /* ============================================================
    BASE LAYER — global resets applied to all elements
@@ -247,10 +269,14 @@
   * {
     @apply border-border outline-ring/50;
   }
-  body {
-    @apply bg-background text-foreground;
-  }
   html {
     @apply font-sans;
+    color-scheme: light;
+  }
+  html.dark {
+    color-scheme: dark;
+  }
+  body {
+    @apply bg-background text-foreground;
   }
 }

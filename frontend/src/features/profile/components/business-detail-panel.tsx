@@ -1,10 +1,10 @@
 "use client"
 
 import { useState } from "react"
-import { ExternalLink, Loader2, Pencil, Trash2 } from "lucide-react"
+import { Loader2, Pencil, Trash2 } from "lucide-react"
 import { toast } from "sonner"
 
-import { deleteBusiness, getBusinessDocumentViewUrl } from "@/api/business"
+import { deleteBusiness } from "@/api/business"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Separator } from "@/components/ui/separator"

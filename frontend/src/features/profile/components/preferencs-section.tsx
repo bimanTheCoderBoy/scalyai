@@ -1,9 +1,10 @@
 import { Link } from "react-router-dom"
 import { APP_ROUTES } from "@/features/layout/logic/app-routes"
+import { ThemePreferenceSection } from "./theme-preference-section"
 
 export function ProfilePreferencesSection() {
   return (
-    <div className="space-y-4">
+    <div className="space-y-6">
       <h2 className="text-lg font-semibold">Preferences</h2>
       <p className="text-sm text-muted-foreground">
         Notification and display preferences will live here. Workspace-wide options
@@ -13,6 +14,7 @@ export function ProfilePreferencesSection() {
         </Link>
         .
       </p>
+      <ThemePreferenceSection />
     </div>
   )
 }
