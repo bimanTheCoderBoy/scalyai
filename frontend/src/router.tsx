@@ -7,6 +7,7 @@ import {
 } from "@/features/layout/components"
 import {
   ProfileAccountSection,
+  ProfileInvitationsSection,
   ProfileMyBusinessSection,
   ProfilePreferencesSection,
 } from "@/features/profile/"
@@ -68,6 +69,10 @@ export const router = createBrowserRouter([
                   { index: true, element: <Navigate to="my-business" replace /> },
                   { path: "account", element: <ProfileAccountSection /> },
                   { path: "my-business", element: <ProfileMyBusinessSection /> },
+                  {
+                    path: "invitations",
+                    element: <ProfileInvitationsSection />,
+                  },
                   { path: "preferences", element: <ProfilePreferencesSection /> },
                 ],
               }
