@@ -7,7 +7,7 @@ from pathlib import Path, PurePosixPath
 from typing import BinaryIO
 
 from shared.infrastructure.storage.errors import StorageOperationError
-from shared.infrastructure.storage.protocol import ILocalWritableStorageClient
+from shared.infrastructure.storage.protocol import IFileStorageClient
 from shared.infrastructure.storage.types import (
     DirectUploadCredentials,
     StoredObjectMetadata,
@@ -19,7 +19,7 @@ _PDF_HEADER = b"%PDF-"
 _WINDOWS_DRIVE_PATTERN = re.compile(r"^[A-Za-z]:")
 
 
-class LocalFileStorageClient(ILocalWritableStorageClient):
+class LocalFileStorageClient(IFileStorageClient):
     def __init__(
         self,
         *,
@@ -57,12 +57,11 @@ class LocalFileStorageClient(ILocalWritableStorageClient):
             http_method="POST",
         )
 
-    async def write_object(
+    async def _write_object(
         self,
         *,
         object_key: str,
         data: BinaryIO,
-        content_type: str,
         max_size_bytes: int,
     ) -> None:
         path = self._resolve_path(object_key)
@@ -82,6 +81,39 @@ class LocalFileStorageClient(ILocalWritableStorageClient):
                 operation="write_object",
                 object_key=object_key,
             ) from exc
+
+    async def transfer_slot(
+        self,
+        *,
+        object_key: str,
+        data: BinaryIO | None,
+        content_type: str,
+        expected_size_bytes: int,
+        max_size_bytes: int,
+    ) -> None:
+        if data is None:
+            raise StorageOperationError(
+                "File content is required for local slot transfer",
+                operation="transfer_slot",
+                object_key=object_key,
+            )
+
+        await self._write_object(
+            object_key=object_key,
+            data=data,
+            max_size_bytes=max_size_bytes,
+        )
+        metadata = await self.verify_object(
+            object_key=object_key,
+            expected_size_bytes=expected_size_bytes,
+            expected_content_type=content_type,
+        )
+        if not metadata.exists:
+            raise StorageOperationError(
+                "Stored object missing after local transfer",
+                operation="transfer_slot",
+                object_key=object_key,
+            )
 
     async def delete(self, *, object_key: str) -> None:
         path = self._resolve_path(object_key)

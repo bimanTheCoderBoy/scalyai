@@ -42,3 +42,6 @@ AGENTS.md
 .cursor/**
 .claude/**
 skills-lock.json
+
+# Tunnel Media files
+tunnel/*

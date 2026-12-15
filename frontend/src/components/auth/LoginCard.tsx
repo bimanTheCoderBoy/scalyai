@@ -1,7 +1,7 @@
 import { useState } from "react"
 import { useSignIn } from "@clerk/react/legacy"
 import { useNavigate } from "react-router-dom"
-import { Loader2 } from "lucide-react"
+import { Loader2, Eye, EyeOff } from "lucide-react"
 import { FcGoogle } from "react-icons/fc"
 import { Button } from "@/components/ui/button"
 import {
@@ -28,6 +28,7 @@ export function LoginCard({ onClickSignup }: LoginCardProps) {
   const [password, setPassword] = useState("")
   const [error, setError] = useState("")
   const [loading, setLoading] = useState(false)
+  const [showPassword, setShowPassword] = useState(false)
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -66,7 +67,7 @@ export function LoginCard({ onClickSignup }: LoginCardProps) {
 
   return (
     <div className="min-h-screen min-w-screen flex items-center justify-center bg-background relative">
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(29,158,117,0.14),transparent_60%)]" />
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,var(--hero-glow),transparent_60%)]" />
 
       <Card className="w-full max-w-md relative backdrop-blur-xl bg-card/80 border border-border/50 shadow-2xl">
         <CardHeader className="space-y-2 text-center">
@@ -98,25 +99,45 @@ export function LoginCard({ onClickSignup }: LoginCardProps) {
             </div>
 
             <div className="space-y-2">
-              <div className="flex items-center justify-between">
-                <Label htmlFor="password">Password</Label>
-                <a
-                  href="#"
-                  className="text-xs text-muted-foreground hover:text-primary transition"
-                >
-                  Forgot?
-                </a>
-              </div>
-              <Input
-                id="password"
-                type="password"
-                className="bg-background/50 backdrop-blur-sm"
-                value={password}
-                onChange={(e) => { setPassword(e.target.value); setError("") }}
-                required
-                disabled={loading}
-              />
-            </div>
+                  <div className="flex items-center justify-between">
+                    <Label htmlFor="password">Password</Label>
+                    <a
+                      href="#"
+                      className="text-xs text-muted-foreground hover:text-primary transition"
+                    >
+                      Forgot?
+                    </a>
+                  </div>
+
+                  <div className="relative">
+                    <Input
+                      id="password"
+                      type={showPassword ? "text" : "password"}
+                      className="bg-background/50 backdrop-blur-sm pr-10"
+                      value={password}
+                      onChange={(e) => {
+                        setPassword(e.target.value)
+                        setError("")
+                      }}
+                      required
+                      disabled={loading}
+                    />
+
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword(!showPassword)}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                      disabled={loading}
+                      aria-label={showPassword ? "Hide password" : "Show password"}
+                    >
+                      {showPassword ? (
+                        <EyeOff className="h-4 w-4" />
+                      ) : (
+                        <Eye className="h-4 w-4" />
+                      )}
+                    </button>
+                  </div>
+                </div>
 
             {error && (
               <p className="text-sm text-destructive">{error}</p>

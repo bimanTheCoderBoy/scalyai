@@ -37,6 +37,14 @@ class UploadSlotCredentialsDTO(BaseModel):
     original_filename: str
     content_type: str
     expected_size_bytes: int
+    upload_fields: dict[str, str] = Field(
+        default_factory=dict,
+        description="Signed form fields for direct-to-cloud upload; empty for app-mediated transfer",
+    )
+    http_method: str = Field(
+        default="POST",
+        description="HTTP method for the client upload request to upload_url",
+    )
 
 
 class CreateUploadSessionResponseDTO(BaseModel):

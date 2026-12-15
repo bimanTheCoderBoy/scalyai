@@ -31,16 +31,15 @@ class IFileStorageClient(ABC):
     ) -> StoredObjectMetadata: ...
 
     @abstractmethod
-    def resolve_access_url(self, *, object_key: str) -> str: ...
-
-
-class ILocalWritableStorageClient(IFileStorageClient):
-    @abstractmethod
-    async def write_object(
+    async def transfer_slot(
         self,
         *,
         object_key: str,
-        data: BinaryIO,
+        data: BinaryIO | None,
         content_type: str,
+        expected_size_bytes: int,
         max_size_bytes: int,
     ) -> None: ...
+
+    @abstractmethod
+    def resolve_access_url(self, *, object_key: str) -> str: ...

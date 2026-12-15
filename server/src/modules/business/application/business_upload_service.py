@@ -6,7 +6,9 @@ from uuid import UUID, uuid4
 
 from fastapi import UploadFile
 
-from modules.business.application.business_document_service import BusinessDocumentService
+from modules.business.application.business_document_service import (
+    BusinessDocumentService,
+)
 from modules.business.application.dtos import (
     BusinessDocumentResponseDTO,
     CompleteUploadSessionResponseDTO,
@@ -36,8 +38,8 @@ from modules.business.domain.repository_interface import (
     IUploadSessionRepository,
 )
 from modules.business.domain.utils.document_policy import DocumentPolicy
-from shared.infrastructure.storage.clients.local_file_client import LocalFileStorageClient
 from shared.infrastructure.storage.errors import StorageOperationError
+from shared.infrastructure.storage.protocol import IFileStorageClient
 from shared.logger import get_scaly_logger
 
 logger = get_scaly_logger(name=__name__)
@@ -50,7 +52,7 @@ class BusinessUploadService:
         upload_repo: IUploadSessionRepository,
         document_repo: IBusinessDocumentRepository,
         document_policy: DocumentPolicy,
-        storage_client: LocalFileStorageClient,
+        storage_client: IFileStorageClient,
         upload_session_ttl_seconds: int,
         max_files_per_session: int,
     ) -> None:
@@ -115,6 +117,8 @@ class BusinessUploadService:
                     original_filename=metadata.original_filename,
                     content_type=file_descriptor.content_type,
                     expected_size_bytes=file_descriptor.size_bytes,
+                    upload_fields=dict(prepared.fields),
+                    http_method=prepared.http_method,
                 )
             )
 
@@ -127,7 +131,7 @@ class BusinessUploadService:
         )
 
     async def transfer_slot(
-        self, user_id: int, slot_id: UUID, file: UploadFile
+        self, user_id: int, slot_id: UUID, file: UploadFile | None
     ) -> TransferUploadSlotResponseDTO:
         resolved = await self._upload_repo.get_slot_with_session(slot_id)
         if resolved is None:
@@ -139,30 +143,34 @@ class BusinessUploadService:
 
         self._ensure_session_open(session)
 
-        actual_size = await self._resolve_upload_size_bytes(file)
-        if actual_size != slot.expected_size_bytes:
-            raise InvalidBusinessDocumentException(
-                "Uploaded file size does not match declared size"
-            )
-
-        self._document_policy.validate_upload_intent(
-            filename=slot.original_filename,
-            content_type=slot.content_type,
-            size_bytes=actual_size,
-        )
-
-        await file.seek(0)
-        try:
-            await self._storage_client.write_object(
-                object_key=slot.object_key,
-                data=file.file,
+        data = None
+        if file is not None:
+            actual_size = await self._resolve_upload_size_bytes(file)
+            if actual_size != slot.expected_size_bytes:
+                raise InvalidBusinessDocumentException(
+                    "Uploaded file size does not match declared size"
+                )
+            self._document_policy.validate_upload_intent(
+                filename=slot.original_filename,
                 content_type=slot.content_type,
-                max_size_bytes=self._document_policy.max_size_bytes,
+                size_bytes=actual_size,
             )
-            await self._storage_client.verify_object(
+            await file.seek(0)
+            data = file.file
+        else:
+            self._document_policy.validate_upload_intent(
+                filename=slot.original_filename,
+                content_type=slot.content_type,
+                size_bytes=slot.expected_size_bytes,
+            )
+
+        try:
+            await self._storage_client.transfer_slot(
                 object_key=slot.object_key,
+                data=data,
+                content_type=slot.content_type,
                 expected_size_bytes=slot.expected_size_bytes,
-                expected_content_type=slot.content_type,
+                max_size_bytes=self._document_policy.max_size_bytes,
             )
         except StorageOperationError as exc:
             logger.error(f"Storage error during slot transfer {slot_id}: {exc}")

@@ -19,6 +19,8 @@ export type WorkspaceActions = {
   /** After PATCH /business: sync top bar + membership list labels. */
   applyBusinessDetails: (business: BusinessDetails) => void
   refresh: () => Promise<void>
+
+  unregisterDeletedBusiness: (businessId: number) => void
 }
 
 export type WorkspaceContextValue = WorkspaceState & WorkspaceActions

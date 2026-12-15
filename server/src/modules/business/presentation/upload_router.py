@@ -68,7 +68,13 @@ async def init_upload_session(
 async def transfer_upload_slot(
     slot_id: UUID,
     request: Request,
-    file: UploadFile = File(...),
+    file: UploadFile | None = File(
+        None,
+        description=(
+            "PDF file for app-mediated transfer (local storage). "
+            "Omit after uploading directly to Cloudinary using Init credentials."
+        ),
+    ),
     uow: InfrastructureUnitOfWork = Depends(get_uow),
 ):
     clerk_id = request.state.user["sub"]

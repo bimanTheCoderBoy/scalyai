@@ -1,5 +1,3 @@
-from typing import Optional
-
 from sqlalchemy import String
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -12,9 +10,9 @@ class User(BaseModelMixin, Base):
     clerk_id: Mapped[str] = mapped_column(
         String(255), nullable=False, unique=True, index=True
     )
-    name: Mapped[Optional[str]] = mapped_column(String(255), nullable=True)
-    email: Mapped[Optional[str]] = mapped_column(
-        String(255), nullable=True, unique=True, index=True
+    name: Mapped[str] = mapped_column(String(255), nullable=False)
+    email: Mapped[str] = mapped_column(
+        String(255), nullable=False, unique=True, index=True
     )
 
     business_user_mappings = relationship(

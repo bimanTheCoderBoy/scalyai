@@ -10,7 +10,3 @@ class StorageOperationError(Exception):
         self.operation = operation
         self.object_key = object_key
         super().__init__(message)
-
-
-class UnsupportedStorageOperationError(StorageOperationError):
-    pass

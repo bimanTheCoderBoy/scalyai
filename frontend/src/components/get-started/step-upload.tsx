@@ -4,6 +4,7 @@ import * as React from "react"
 import { FileText, UploadCloud, X } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
+import { ScrollArea } from "@/components/ui/scroll-area"
 import {
   UPLOAD_ACCEPT,
   UPLOAD_MAX_FILES_PER_SESSION,
@@ -122,11 +123,15 @@ function StepUpload({
         onDragLeave={() => setDragOver(false)}
         onDrop={handleDrop}
         className={cn(
-          "group relative flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-input bg-muted/30 px-6 py-10 text-center transition-colors outline-none",
+          "group relative flex cursor-pointer flex-col gap-2 rounded-xl border border-dashed border-input bg-muted/30 text-center transition-colors outline-none",
+          files.length > 0
+            ? "items-stretch justify-start px-4 py-4"
+            : "items-center justify-center px-6 py-10",
           "hover:border-ring/60 hover:bg-muted/50",
           "focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50",
           dragOver && "border-ring bg-muted/60",
-          files.length > 0 && "border-solid border-input bg-background",
+          files.length > 0 &&
+            "min-h-0 overflow-hidden border-solid border-input bg-background",
           atMax && "cursor-default opacity-90"
         )}
       >
@@ -141,40 +146,54 @@ function StepUpload({
         />
 
         {files.length > 0 ? (
-          <ul className="flex w-full flex-col gap-2">
-            {files.map((file) => {
-              const key = fileKey(file)
-              return (
-                <li
-                  key={key}
-                  className="flex w-full items-center gap-3 text-left"
-                >
-                  <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
-                    <FileText className="size-5" />
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-medium">{file.name}</p>
-                    <p className="text-xs text-muted-foreground">
-                      {formatBytes(file.size)}
-                    </p>
-                  </div>
-                  <Button
-                    variant="ghost"
-                    size="icon-sm"
-                    onClick={(e) => removeFile(e, key)}
-                    aria-label={`Remove ${file.name}`}
-                  >
-                    <X />
-                  </Button>
-                </li>
-              )
-            })}
+          <div className="flex w-full min-h-0 flex-col gap-2 overflow-hidden text-left">
+            {/* Fixed height — Radix ScrollArea needs an explicit h-* to clip, not max-h alone */}
+            <ScrollArea
+              className="h-52 w-full shrink-0 overscroll-contain sm:h-60"
+              scrollbarClassName="border-l-primary/20 bg-primary/5"
+              thumbClassName="bg-primary/35 hover:bg-primary/55 dark:bg-primary/40 dark:hover:bg-primary/60"
+            >
+              <ul
+                className="flex w-full flex-col gap-2 pr-3 pb-1"
+                aria-label="Selected PDF files"
+              >
+                {files.map((file) => {
+                  const key = fileKey(file)
+                  return (
+                    <li
+                      key={key}
+                      className="flex w-full shrink-0 items-center gap-3"
+                    >
+                      <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                        <FileText className="size-5" />
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate text-sm font-medium">
+                          {file.name}
+                        </p>
+                        <p className="text-xs text-muted-foreground">
+                          {formatBytes(file.size)}
+                        </p>
+                      </div>
+                      <Button
+                        variant="ghost"
+                        size="icon-sm"
+                        onClick={(e) => removeFile(e, key)}
+                        aria-label={`Remove ${file.name}`}
+                      >
+                        <X />
+                      </Button>
+                    </li>
+                  )
+                })}
+              </ul>
+            </ScrollArea>
             {!atMax ? (
-              <p className="pt-1 text-center text-xs text-muted-foreground">
+              <p className="shrink-0 border-t border-border/60 pt-2 text-center text-xs text-muted-foreground">
                 Drop more PDFs or browse to add ({files.length}/{maxFiles})
               </p>
             ) : null}
-          </ul>
+          </div>
         ) : (
           <>
             <div className="flex size-10 items-center justify-center rounded-full bg-background text-muted-foreground ring-1 ring-foreground/10 transition-colors group-hover:text-foreground">
