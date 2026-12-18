@@ -13,9 +13,9 @@ export const PROFILE_SECTIONS = [
     to: `${APP_ROUTES.profile}/invitations`,
     showPendingBadge: true,
   },
-  {
-    id: "preferences",
-    label: "Preferences",
-    to: `${APP_ROUTES.profile}/preferences`,
-  },
+  // {
+  //   id: "preferences",
+  //   label: "Preferences",
+  //   to: `${APP_ROUTES.profile}/preferences`,
+  // },
 ] as const

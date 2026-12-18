@@ -9,7 +9,6 @@ import {
   ProfileAccountSection,
   ProfileInvitationsSection,
   ProfileMyBusinessSection,
-  ProfilePreferencesSection,
 } from "@/features/profile/"
 
 import { APP_ROUTES, AUTH_ROUTES } from "@/features/layout/logic"
@@ -73,7 +72,6 @@ export const router = createBrowserRouter([
                     path: "invitations",
                     element: <ProfileInvitationsSection />,
                   },
-                  { path: "preferences", element: <ProfilePreferencesSection /> },
                 ],
               }
             ],

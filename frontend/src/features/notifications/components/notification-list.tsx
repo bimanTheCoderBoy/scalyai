@@ -86,14 +86,14 @@ export function NotificationList() {
         </div>
       ) : null}
 
-      <div className="border-t px-3 py-2">
+      {/* <div className="border-t px-3 py-2">
         <Link
           to={`${APP_ROUTES.profile}/invitations`}
           className="text-xs font-medium text-primary underline-offset-4 hover:underline"
         >
           View all invitations
         </Link>
-      </div>
+      </div> */}
     </>
   )
 }
