@@ -41,7 +41,7 @@ export function connectInAppNotificationStream(
                 method: "GET",
                 headers: {
                     Authorization: `Bearer ${token}`,
-                    Accpet: "test/event-stream",
+                    Accpet: "text/event-stream",
                 },
                 signal: controller.signal,
             })
@@ -72,7 +72,7 @@ export function connectInAppNotificationStream(
             // SSE events are separated by blank lines
 
             let boundary = buffer.indexOf("\n\n")
-            while (boundary ! == -1) {
+            while (boundary !== -1) {
                 const rawEvent = buffer.slice(0, boundary)
                 buffer = buffer.slice(boundary + 2)
 

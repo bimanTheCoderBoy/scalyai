@@ -64,6 +64,14 @@ class IBusinessMemberRepository(ABC):
     async def delete(self, business_member: BusinessUserMapping) -> None:
         pass
 
+    @abstractmethod
+    async def exit_business(self, business_member: BusinessUserMapping) -> BusinessUserMapping:
+        pass
+
+    @abstractmethod
+    async def remove_member_from_business(self, business_member: BusinessUserMapping) -> BusinessUserMapping:
+        pass
+
 
 class IBusinessDocumentRepository(ABC):
     @abstractmethod

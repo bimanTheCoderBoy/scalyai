@@ -118,7 +118,7 @@ export function InviteMemberDialog({
             autoComplete="email"
             value={email}
             onChange={(e) => {
-              setEmail(e.target.value)
+              setEmail(e.target.value.toLowerCase())
               setFieldError(null)
             }}
             aria-invalid={fieldError != null}

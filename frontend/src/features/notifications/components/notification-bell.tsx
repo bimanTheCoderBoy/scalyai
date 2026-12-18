@@ -1,4 +1,3 @@
-
 import { Bell } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
@@ -20,27 +19,38 @@ import {
 import { NotificationList } from "@/features/notifications/components/notification-list"
 import { useNotifications } from "@/features/notifications/logic"
 
+/**
+ * Top-bar bell: badge shows global unread count only.
+ * Opening the menu marks all notifications read on the server.
+ */
 export function NotificationBell() {
-  const { notifications } = useNotifications()
-  const count = notifications.length
+  const { unreadCount, markAllAsRead } = useNotifications()
+
+  const badgeLabel = unreadCount > 9 ? "9+" : String(unreadCount)
 
   return (
     <TooltipProvider>
       <Tooltip>
-        <DropdownMenu>
+        <DropdownMenu
+          onOpenChange={(open) => {
+            if (open) void markAllAsRead()
+          }}
+        >
           <TooltipTrigger asChild>
             <DropdownMenuTrigger asChild>
               <Button
                 variant="ghost"
                 size="icon"
                 className="relative size-9"
-                aria-label={`Notifications${count ? `, ${count} items` : ""}`}
+                aria-label={`Notifications${
+                  unreadCount ? `, ${unreadCount} unread` : ""
+                }`}
               >
                 <Bell className="size-4" />
 
-                {count > 0 ? (
+                {unreadCount > 0 ? (
                   <span className="absolute right-1 top-1 flex size-4 items-center justify-center rounded-full bg-primary text-[9px] font-medium text-primary-foreground">
-                    {count > 9 ? "9+" : count}
+                    {badgeLabel}
                   </span>
                 ) : null}
               </Button>
@@ -49,7 +59,7 @@ export function NotificationBell() {
 
           <TooltipContent side="bottom">
             Notifications
-            {count > 0 ? ` (${count})` : ""}
+            {unreadCount > 0 ? ` (${unreadCount} unread)` : ""}
           </TooltipContent>
 
           <DropdownMenuContent align="end" className="w-80 p-0">

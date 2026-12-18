@@ -21,6 +21,7 @@ from modules.business.domain.exceptions import (
     BusinessUpdateDetailsPatchFailedException,
     BusinessNotFoundException,
     YouAreNotAllowedToAccessThisBusiness,
+    BusinessMemberExitFailedException,
 )
 from modules.user.domain.exceptions import (
     NoPatchDataFoundException,
@@ -306,7 +307,7 @@ async def delete_business_member(
             raise YouAreNotAllowedToAccessThisBusiness(
                 "You are not allowed to delete this member"
             )
-        deleted_member = await uow.business_member_service.delete_business_member(
+        deleted_member = await uow.business_member_service.remove_member_from_business(
             business_id, member_id
         )
         try:
@@ -316,3 +317,37 @@ async def delete_business_member(
             logger.error(f"Error deleting business member: {e}")
             raise BusinessMemberDeletionFailedException()
         return deleted_member
+
+
+@router.post(
+    "/{business_id}/members/exit", response_model=ResponseBusinessMemberDTO
+)
+async def exit_business(
+    business_id: int,
+    request: Request,
+    uow: InfrastructureUnitOfWork = Depends(get_uow),
+):
+    async with uow:
+        clerk_id = request.state.user["sub"]
+        business = await uow.business_service.get_business_by_id(business_id)
+        if business is None:
+            raise BusinessNotFoundException()
+
+        user = await uow.user_service.get_user_by_clerk_id(clerk_id=clerk_id)
+        if user is None:
+            raise UserNotFoundException()
+        is_member = await uow.business_member_service.is_user_a_member_of_business(
+            business_id, user_id=user.id
+        )
+        if not is_member:
+            raise YouAreNotAllowedToAccessThisBusiness()
+        exited_member = await uow.business_member_service.exit_business(
+            business_id, member_id=user.id
+        )
+        try:
+            await uow.commit()
+        except Exception as e:
+            await uow.rollback()
+            logger.error(f"Error exiting business: {e}")
+            raise BusinessMemberExitFailedException()
+        return exited_member

@@ -117,3 +117,11 @@ class InvitationAlreadyExistsException(BaseAppException):
         status_code: int = 400,
     ):
         super().__init__(message, status_code)
+
+class AlreadyAMemberOfThisBusinessException(BaseAppException):
+    def __init__(
+        self,
+        message: str = "User is already a member of this business",
+        status_code: int = 400,
+    ):
+        super().__init__(message, status_code)

@@ -1,3 +1,4 @@
+import { cn } from "cn"
 
 import { Badge } from "@/components/ui/badge"
 import { NotificationInvitationActions } from "@/features/invitations/components/notification-invitation-actions"
@@ -20,9 +21,15 @@ export function NotificationItem({
   onActionComplete,
 }: Props) {
   const isInvitation = notification.type === "invitation"
+  const isUnread = !notification.is_read
 
   return (
-    <li className="flex min-w-0 flex-col gap-1 border-b border-border/50 px-3 py-3 last:border-0">
+    <li
+      className={cn(
+        "flex min-w-0 flex-col gap-1 border-b border-border/50 px-3 py-3 last:border-0",
+        isUnread && "bg-muted/40"
+      )}
+    >
       <div className="flex min-w-0 items-start justify-between gap-2">
         <p className="min-w-0 flex-1 text-sm font-medium leading-snug break-words whitespace-normal">
           {notification.message}

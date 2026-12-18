@@ -1,6 +1,6 @@
 import type { InAppNotification } from "@/schemas/notification"
 
-/** Newest first — DB query has no ORDER BY, so sort client-side. */
+/** Newest first — API orders by `created_at DESC`; keep sort for SSE merges. */
 export function sortNotificationsNewestFirst(
   items: InAppNotification[]
 ): InAppNotification[] {
@@ -22,6 +22,32 @@ export function upsertNotification(
   const next = [...current]
   next[idx] = incoming
   return sortNotificationsNewestFirst(next)
+}
+
+/**
+ * Appends the next REST page without duplicate ids (e.g. after "Load more").
+ */
+export function mergeNotificationPages(
+  current: InAppNotification[],
+  page: InAppNotification[]
+): InAppNotification[] {
+  const seen = new Set(current.map((n) => n.id))
+  const appended = page.filter((n) => !seen.has(n.id))
+  return sortNotificationsNewestFirst([...current, ...appended])
+}
+
+/** How `unread_notification_count` should change after one SSE payload. */
+export function unreadCountDeltaAfterUpsert(
+  current: InAppNotification[],
+  incoming: InAppNotification
+): number {
+  const existing = current.find((n) => n.id === incoming.id)
+  if (!existing) {
+    return incoming.is_read ? 0 : 1
+  }
+  if (existing.is_read && !incoming.is_read) return 1
+  if (!existing.is_read && incoming.is_read) return -1
+  return 0
 }
 
 export function formatNotificationTime(iso: string): string {

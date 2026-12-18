@@ -2,14 +2,23 @@ import { Loader2 } from "lucide-react"
 import { Link } from "react-router-dom"
 
 import { Button } from "@/components/ui/button"
+import { ScrollArea } from "@/components/ui/scroll-area"
 import { APP_ROUTES } from "@/features/layout/logic/app-routes"
 import { useReceivedInvitations } from "@/features/invitations/logic/use-received-invitations"
 import { NotificationItem } from "@/features/notifications/components/notification-item"
 import { useNotifications } from "@/features/notifications/logic"
 
-/** Renders the bell dropdown list with optional link to the full Invitations page. */
+/** Bell dropdown: paginated list, Radix scroll area, and link to invitations. */
 export function NotificationList() {
-  const { status, error, notifications, refresh } = useNotifications()
+  const {
+    status,
+    error,
+    notifications,
+    refresh,
+    hasMore,
+    loadMore,
+    isLoadingMore,
+  } = useNotifications()
   const received = useReceivedInvitations()
 
   if (status === "loading" || status === "idle") {
@@ -42,17 +51,41 @@ export function NotificationList() {
 
   return (
     <>
-      <ul className="max-h-80 overflow-y-auto">
-        {notifications.map((n) => (
-          <NotificationItem
-            key={n.id}
-            notification={n}
-            receivedInvitations={received.items}
-            onRefreshReceived={received.refresh}
-            onActionComplete={refresh}
-          />
-        ))}
-      </ul>
+      <ScrollArea className="max-h-80">
+        <ul>
+          {notifications.map((n) => (
+            <NotificationItem
+              key={n.id}
+              notification={n}
+              receivedInvitations={received.items}
+              onRefreshReceived={received.refresh}
+              onActionComplete={refresh}
+            />
+          ))}
+        </ul>
+      </ScrollArea>
+
+      {hasMore ? (
+        <div className="border-t px-3 py-2">
+          <Button
+            variant="ghost"
+            size="sm"
+            className="h-8 w-full text-xs"
+            disabled={isLoadingMore}
+            onClick={() => void loadMore()}
+          >
+            {isLoadingMore ? (
+              <>
+                <Loader2 className="mr-2 size-3.5 animate-spin" aria-hidden />
+                Loading…
+              </>
+            ) : (
+              "Load more"
+            )}
+          </Button>
+        </div>
+      ) : null}
+
       <div className="border-t px-3 py-2">
         <Link
           to={`${APP_ROUTES.profile}/invitations`}
