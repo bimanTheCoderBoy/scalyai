@@ -21,6 +21,7 @@ export { getMe, getMyBusinesses, patchMe } from "@/api/me"
 
 export {
   completeUploadSession,
+  confirmUploadSlot,
   createUploadSession,
   transferUploadSlot,
   uploadBusinessDocument,

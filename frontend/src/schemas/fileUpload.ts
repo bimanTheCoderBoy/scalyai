@@ -16,6 +16,11 @@ export type UploadSlotCredentials = {
   original_filename: string
   content_type: string
   expected_size_bytes: number
+
+  /** Signed Cloudinary fields; empty when the app mediates upload (local). */
+  upload_fields: Record<string, string>
+  /** Usually POST for both local slot and Cloudinary. */
+  http_method: string
 }
 
 export type CreateUploadSessionResponse = {

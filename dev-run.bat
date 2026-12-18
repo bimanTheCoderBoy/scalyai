@@ -51,7 +51,7 @@ timeout /t 3 /nobreak >nul
 :: 7. Launch dev processes
 ::    API and worker run from the server folder via uv run.
 ::    PYTHONPATH=src keeps main.py and the src packages importable.
-start "Frontend" cmd /k "cd /d "%FRONTEND_DIR%" && npm run dev"
+start "Frontend" cmd /k "cd /d "%FRONTEND_DIR%" && npm run dev -- --host"
 start "Backend" cmd /k "cd /d "%SERVER_DIR%" && set PYTHONPATH=src&& uv run uvicorn main:app --reload --host 0.0.0.0 --port 8000"
 start "TaskIQ Worker" cmd /k "cd /d "%SERVER_DIR%" && set PYTHONPATH=src&& uv run taskiq worker config.taskiq:broker --reload"
 

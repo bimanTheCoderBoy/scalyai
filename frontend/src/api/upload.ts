@@ -1,8 +1,10 @@
 import { apiClient } from "@/api/client"
 import { apiRequest } from "@/api/request"
 import {
+  isDirectStorageUpload,
   matchSlotsToFiles,
   toUploadFileDescriptors,
+  uploadFileToDirectStorage,
   validatePdfFile,
 } from "@/features/upload/logic"
 import type {
@@ -10,12 +12,19 @@ import type {
   CompleteUploadSessionResponse,
   CreateUploadSessionResponse,
   TransferUploadSlotResponse,
+  UploadSlotCredentials,
 } from "@/schemas/fileUpload"
 
 const UPLOAD_BASE = "/api/v1/business/documents/upload"
 
 export type UploadBusinessDocumentsResult = CompleteUploadSessionResponse
 
+/**
+ * Starts an upload batch: reserves slots and returns per-file upload instructions.
+ *
+ * @param businessId - Active business the documents belong to.
+ * @param files - PDF files selected in the UI.
+ */
 export async function createUploadSession(
   businessId: number,
   files: File[]
@@ -42,12 +51,44 @@ export async function createUploadSession(
   )
 }
 
+/**
+ * Marks a slot uploaded after a direct-to-storage POST (e.g. Cloudinary).
+ * Sends no file body; the server verifies the object exists in storage.
+ *
+ * @param slotId - Slot returned from init session.
+ */
+export async function confirmUploadSlot(
+  slotId: string
+): Promise<TransferUploadSlotResponse> {
+  return apiRequest(
+    () =>
+      apiClient.post<TransferUploadSlotResponse>(
+        `${UPLOAD_BASE}/slots/${slotId}`,
+        undefined
+      ),
+    "Failed to confirm upload"
+  )
+}
+
+/**
+ * Uploads one file for a session slot. Mode is inferred from the slot payload:
+ * empty `upload_fields` → multipart to our API (local); otherwise direct
+ * upload to `upload_url` then confirm on our API.
+ *
+ * @param slot - Credentials for this file from `createUploadSession`.
+ * @param file - Matching local PDF.
+ */
 export async function transferUploadSlot(
-  slotId: string,
+  slot: UploadSlotCredentials,
   file: File
 ): Promise<TransferUploadSlotResponse> {
   const check = validatePdfFile(file)
   if (!check.ok) throw new Error(check.message)
+
+  if (isDirectStorageUpload(slot)) {
+    await uploadFileToDirectStorage(slot, file)
+    return confirmUploadSlot(slot.slot_id)
+  }
 
   const formData = new FormData()
   formData.append("file", file)
@@ -55,7 +96,7 @@ export async function transferUploadSlot(
   return apiRequest(
     () =>
       apiClient.post<TransferUploadSlotResponse>(
-        `${UPLOAD_BASE}/slots/${slotId}`,
+        `${UPLOAD_BASE}/slots/${slot.slot_id}`,
         formData,
         { headers: { "Content-Type": "multipart/form-data" } }
       ),
@@ -63,6 +104,11 @@ export async function transferUploadSlot(
   )
 }
 
+/**
+ * Finalizes the batch and returns persisted business documents.
+ *
+ * @param uploadId - Session id from `createUploadSession`.
+ */
 export async function completeUploadSession(
   uploadId: string
 ): Promise<CompleteUploadSessionResponse> {
@@ -76,7 +122,8 @@ export async function completeUploadSession(
 }
 
 /**
- * Full client-side upload protocol: init → transfer each slot → complete.
+ * Full client upload protocol: init → transfer each slot → complete.
+ * Works for local and Cloudinary storage without client-side storage config.
  */
 export async function uploadBusinessDocuments(
   businessId: number,
@@ -86,7 +133,7 @@ export async function uploadBusinessDocuments(
   const pairs = matchSlotsToFiles(session.slots, files)
 
   for (const { slot, file } of pairs) {
-    await transferUploadSlot(slot.slot_id, file)
+    await transferUploadSlot(slot, file)
   }
 
   return completeUploadSession(session.upload_id)
