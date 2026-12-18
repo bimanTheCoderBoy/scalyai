@@ -37,6 +37,6 @@ export {
   sendInvitation,
 } from "@/api/invitations"
 
-export { getInAppNotifications } from "@/api/notifications"
+export { getInAppNotifications, readAllInAppNotifications } from "@/api/notifications"
 export { connectInAppNotificationStream } from "@/api/notifications-sse"
 export type { NotificationSSEHandlers } from "@/api/notifications-sse"
