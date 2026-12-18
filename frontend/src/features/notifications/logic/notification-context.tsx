@@ -2,12 +2,18 @@ import * as React from "react"
 import { useAuth } from "@clerk/react"
 import { toast } from "sonner"
 
-import { getInAppNotifications } from "@/api/notifications"
+import {
+  getInAppNotifications,
+  NOTIFICATION_PAGE_SIZE,
+  readAllInAppNotifications,
+} from "@/api/notifications"
 import type { InAppNotification } from "@/schemas/notification"
 import {
   sortNotificationsNewestFirst,
   formatNotificationTime,
   upsertNotification,
+  mergeNotificationPages,
+  unreadCountDeltaAfterUpsert,
 } from "@/features/notifications/logic/notification-utils"
 import { useNotificationStream } from "@/features/notifications/logic/use-notification-stream"
 
@@ -15,8 +21,16 @@ export type NotificationContextValue = {
   status: "idle" | "loading" | "ready" | "error"
   error: string | null
   notifications: InAppNotification[]
-  /** Re-fetch list from REST (e.g. after stream error). */
+  /** Global unread count from API; drives the bell badge. */
+  unreadCount: number
+  hasMore: boolean
+  isLoadingMore: boolean
+  /** Re-fetch the first page (resets pagination). */
   refresh: () => Promise<void>
+  /** Append the next page of notifications. */
+  loadMore: () => Promise<void>
+  /** POST /read-all and clear badge when the dropdown opens. */
+  markAllAsRead: () => Promise<void>
 }
 
 const NotificationContext =
@@ -35,13 +49,24 @@ export function NotificationProvider({
   const [notifications, setNotifications] = React.useState<InAppNotification[]>(
     []
   )
+  const [unreadCount, setUnreadCount] = React.useState(0)
+  const [hasMore, setHasMore] = React.useState(false)
+  const [isLoadingMore, setIsLoadingMore] = React.useState(false)
+
+  const notificationsRef = React.useRef(notifications)
+  notificationsRef.current = notifications
 
   const refresh = React.useCallback(async () => {
     setStatus((prev) => (prev === "ready" ? "ready" : "loading"))
     setError(null)
     try {
-      const list = await getInAppNotifications()
-      setNotifications(sortNotificationsNewestFirst(list))
+      const data = await getInAppNotifications({
+        limit: NOTIFICATION_PAGE_SIZE,
+        offset: 0,
+      })
+      setNotifications(sortNotificationsNewestFirst(data.notifications))
+      setUnreadCount(data.unread_notification_count)
+      setHasMore(data.notifications.length === NOTIFICATION_PAGE_SIZE)
       setStatus("ready")
     } catch (e) {
       const message =
@@ -51,10 +76,52 @@ export function NotificationProvider({
     }
   }, [])
 
-  // Initial REST load when user is signed in
+  const loadMore = React.useCallback(async () => {
+    if (isLoadingMore || !hasMore) return
+    setIsLoadingMore(true)
+    try {
+      const offset = notifications.length
+      const data = await getInAppNotifications({
+        limit: NOTIFICATION_PAGE_SIZE,
+        offset,
+      })
+      setNotifications((prev) =>
+        mergeNotificationPages(prev, data.notifications)
+      )
+      setUnreadCount(data.unread_notification_count)
+      setHasMore(data.notifications.length === NOTIFICATION_PAGE_SIZE)
+    } catch (e) {
+      const message =
+        e instanceof Error ? e.message : "Failed to load more notifications"
+      toast.error(message)
+    } finally {
+      setIsLoadingMore(false)
+    }
+  }, [hasMore, isLoadingMore, notifications.length])
+
+  const markAllAsRead = React.useCallback(async () => {
+    if (unreadCount === 0) return
+    const previousUnread = unreadCount
+    setUnreadCount(0)
+    setNotifications((prev) =>
+      prev.map((n) => (n.is_read ? n : { ...n, is_read: true }))
+    )
+    try {
+      await readAllInAppNotifications()
+    } catch (e) {
+      const message =
+        e instanceof Error ? e.message : "Failed to mark notifications as read"
+      toast.error(message)
+      setUnreadCount(previousUnread)
+      void refresh()
+    }
+  }, [unreadCount, refresh])
+
   React.useEffect(() => {
     if (!isLoaded || !isSignedIn) {
       setNotifications([])
+      setUnreadCount(0)
+      setHasMore(false)
       setStatus("idle")
       setError(null)
       return
@@ -63,14 +130,19 @@ export function NotificationProvider({
   }, [isLoaded, isSignedIn, refresh])
 
   const handleRealtime = React.useCallback((incoming: InAppNotification) => {
-    setNotifications((prev) => upsertNotification(prev, incoming))
-    // Optional toast — uses existing Sonner setup in main.tsx
-    toast(incoming.message, { description: formatNotificationTime(incoming.created_at) })
+    const prev = notificationsRef.current
+    const delta = unreadCountDeltaAfterUpsert(prev, incoming)
+    if (delta !== 0) {
+      setUnreadCount((c) => Math.max(0, c + delta))
+    }
+    setNotifications(upsertNotification(prev, incoming))
+    toast(incoming.message, {
+      description: formatNotificationTime(incoming.created_at),
+    })
   }, [])
 
   const handleStreamError = React.useCallback(
     (err: Error) => {
-      // Stream dropped (network/redis); list may still be stale — refresh once
       console.warn("[notifications] stream error:", err.message)
       void refresh()
     },
@@ -88,9 +160,24 @@ export function NotificationProvider({
       status,
       error,
       notifications,
+      unreadCount,
+      hasMore,
+      isLoadingMore,
       refresh,
+      loadMore,
+      markAllAsRead,
     }),
-    [status, error, notifications, refresh]
+    [
+      status,
+      error,
+      notifications,
+      unreadCount,
+      hasMore,
+      isLoadingMore,
+      refresh,
+      loadMore,
+      markAllAsRead,
+    ]
   )
 
   return (
