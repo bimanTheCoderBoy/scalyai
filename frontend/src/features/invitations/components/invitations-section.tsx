@@ -4,21 +4,32 @@ import { useState } from "react"
 import { Loader2 } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
+import { BusinessPendingInvitations } from "@/features/invitations/components/business-pending-invitations"
 import { ReceivedInvitationRow } from "@/features/invitations/components/received-invitation-row"
 import { SentInvitationRow } from "@/features/invitations/components/sent-invitation-row"
 import { partitionInvitations } from "@/features/invitations/logic/invitations-utils"
 import { useReceivedInvitations } from "@/features/invitations/logic/use-received-invitations"
 import { useSentInvitations } from "@/features/invitations/logic/use-sent-invitations"
+import { canManageBusiness } from "@/features/profile/logic/business-access"
+import { useWorkspace } from "@/features/workspace/logic/workspace-context"
 
 type Tab = "received" | "sent"
 
 /**
- * Profile Invitations page: received/sent tabs, active pending list, and history.
+ * Profile Invitations page: invite members for the active workspace, received/sent tabs, and history.
  */
 export function ProfileInvitationsSection() {
   const [tab, setTab] = useState<Tab>("received")
   const received = useReceivedInvitations()
   const sent = useSentInvitations()
+  const { activeBusinessId, activeBusiness, memberships } = useWorkspace()
+
+  const activeMembership =
+    activeBusinessId != null
+      ? memberships.find((m) => m.id === activeBusinessId)
+      : undefined
+  const canManage =
+    activeMembership != null && canManageBusiness(activeMembership.role)
 
   const activeSource = tab === "received" ? received : sent
   const receivedPartitions = partitionInvitations(received.items)
@@ -37,6 +48,14 @@ export function ProfileInvitationsSection() {
           sent.
         </p>
       </div>
+
+      {activeBusiness != null && canManage ? (
+        <BusinessPendingInvitations
+          businessId={activeBusiness.id}
+          businessName={activeBusiness.name}
+          canManage={canManage}
+        />
+      ) : null}
 
       <div
         className="flex flex-wrap gap-2"

@@ -65,7 +65,7 @@ export function ReceivedInvitationRow({
         </div>
       </div>
 
-      <div className="flex flex-col items-stretch gap-2 sm:items-end">
+      <div className="flex flex-col items-stretch gap-2 sm:items-end sm:pr-0.5">
         <InvitationStatusBadge status={invitation.status} />
         {pending ? (
           <div className="flex flex-wrap gap-2">

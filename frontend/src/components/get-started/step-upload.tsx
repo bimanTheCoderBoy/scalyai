@@ -148,13 +148,9 @@ function StepUpload({
         {files.length > 0 ? (
           <div className="flex w-full min-h-0 flex-col gap-2 overflow-hidden text-left">
             {/* Fixed height — Radix ScrollArea needs an explicit h-* to clip, not max-h alone */}
-            <ScrollArea
-              className="h-52 w-full shrink-0 overscroll-contain sm:h-60"
-              scrollbarClassName="border-l-primary/20 bg-primary/5"
-              thumbClassName="bg-primary/35 hover:bg-primary/55 dark:bg-primary/40 dark:hover:bg-primary/60"
-            >
+            <ScrollArea className="h-52 w-full shrink-0 overscroll-contain sm:h-60">
               <ul
-                className="flex w-full flex-col gap-2 pr-3 pb-1"
+                className="flex w-full flex-col gap-2 pb-1"
                 aria-label="Selected PDF files"
               >
                 {files.map((file) => {
