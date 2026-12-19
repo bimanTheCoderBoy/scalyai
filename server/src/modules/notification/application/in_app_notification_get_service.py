@@ -20,7 +20,7 @@ class InAppNotificationGetService:
         self.in_app_notification_get_repo = in_app_notification_get_repo
 
     async def get_notifications(
-        self, user_id: int, limit: int = 50, offset: int = 0
+        self, user_id: int, limit: int = 10, offset: int = 0
     ) -> GetNotificationsResponseDTO:
         notifications = await self.in_app_notification_get_repo.get_notifications(
             user_id=user_id, limit=limit, offset=offset

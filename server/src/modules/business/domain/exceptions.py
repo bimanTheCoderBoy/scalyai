@@ -197,3 +197,28 @@ class IncompleteUploadException(BaseAppException):
         status_code: int = 409,
     ):
         super().__init__(message, status_code)
+
+class BusinessMemberExitFailedException(BaseAppException):
+    def __init__(
+        self,
+        message: str = "Failed to exit business",
+        status_code: int = 500,
+    ):
+        super().__init__(message, status_code)
+
+class BusinessMemberRemovalFailedException(BaseAppException):
+    def __init__(
+        self,
+        message: str = "Failed to remove business member",
+        status_code: int = 500,
+    ):
+        super().__init__(message, status_code)
+
+
+class BusinessMemberExitFailedException(BaseAppException):
+    def __init__(
+        self,
+        message: str = "Failed to exit business",
+        status_code: int = 500,
+    ):
+        super().__init__(message, status_code)

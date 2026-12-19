@@ -8,7 +8,7 @@ from modules.invitation.application.dtos import (
     BusinessInviteSentResponseSchema,
 )
 from modules.invitation.domain.entity import BusinessInvite, BusinessInviteStatus
-from modules.invitation.domain.exceptions import BusinessInviteCreationFailedException, NotAllowedToAccessThisBusiness, NotAllowedToAcceptThisInvitation, NotAllowedToRejectThisInvitation, NotAllowedToCancelThisInvitation, InvitationAlreadyExistsException
+from modules.invitation.domain.exceptions import BusinessInviteCreationFailedException, NotAllowedToAccessThisBusiness, NotAllowedToAcceptThisInvitation, NotAllowedToRejectThisInvitation, NotAllowedToCancelThisInvitation, InvitationAlreadyExistsException, AlreadyAMemberOfThisBusinessException
 from modules.invitation.domain.repository_interface import IInvitationRepository
 from modules.notification.application.notification_inject_service import (
     NotificationInjectService,
@@ -84,8 +84,15 @@ class BusinessInviteService:
         is_member = await self.business_member_service.is_user_a_member_of_business(invitation_create.business_id, from_user.id)
         if not is_member:
             raise NotAllowedToAccessThisBusiness()
+        
+        #checking does the user is already a member of the business
+        is_already_active_member = await self.business_member_service.is_user_a_member_of_business(invitation_create.business_id, invitation_create.to_user_id)
+        if is_already_active_member:
+            raise AlreadyAMemberOfThisBusinessException()
+
+        #checking does the user have pending invitations
         existing_invitations = await self.invitations_repository.get_invitation_by_to_user_id_and_business_id(invitation_create.to_user_id, invitation_create.business_id)
-        have_pending_invitations = any(invite.status == BusinessInviteStatus.PENDING or invite.status == BusinessInviteStatus.ACCEPTED for invite in existing_invitations)
+        have_pending_invitations = any(invite.status == BusinessInviteStatus.PENDING  for invite in existing_invitations)
         if have_pending_invitations:
             raise InvitationAlreadyExistsException()
 

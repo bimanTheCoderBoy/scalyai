@@ -137,3 +137,45 @@ class BusinessMemberService:
             role=business_member.role,
             permissions=business_member.permissions,
         )
+
+    async def exit_business(
+        self, business_id: int, member_id: int
+    ) -> ResponseBusinessMemberDTO:
+        business_member = (
+            await self.business_member_repo.get_member_by_business_id_and_user_id(
+                business_id, member_id
+            )
+        )
+        if not business_member:
+            logger.error(f"Business member not found for id: {member_id}")
+            raise BusinessMemberNotFoundException()
+
+        business_member = await self.business_member_repo.exit_business(business_member)
+        return ResponseBusinessMemberDTO(
+            id=member_id,
+            name=business_member.user.name,
+            email=business_member.user.email,
+            role=business_member.role,
+            permissions=business_member.permissions,
+        )
+
+    async def remove_member_from_business(
+        self, business_id: int, member_id: int
+    ) -> ResponseBusinessMemberDTO:
+        business_member = (
+            await self.business_member_repo.get_member_by_business_id_and_user_id(
+                business_id, member_id
+            )
+        )
+        if not business_member:
+            logger.error(f"Business member not found for id: {member_id}")
+            raise BusinessMemberNotFoundException()
+
+        business_member = await self.business_member_repo.remove_member_from_business(business_member)
+        return ResponseBusinessMemberDTO(
+            id=member_id,
+            name=business_member.user.name,
+            email=business_member.user.email,
+            role=business_member.role,
+            permissions=business_member.permissions,
+        )

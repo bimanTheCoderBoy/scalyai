@@ -24,6 +24,11 @@ class BusinessUserRole(enum.Enum):
     MEMBER = "member"
 
 
+class BusinessUserStatus(enum.Enum):
+    ACTIVE = "active"
+    EXITED = "exited"
+    REMOVED = "removed"
+
 class Business(BaseModelMixin, Base):
     __tablename__ = "businesses"
 
@@ -57,6 +62,8 @@ class BusinessUserMapping(Base):
         Enum(BusinessUserRole), nullable=False
     )
     permissions: Mapped[dict] = mapped_column(JSON)
+
+    status: Mapped[BusinessUserStatus] = mapped_column(Enum(BusinessUserStatus), nullable=False, default=BusinessUserStatus.ACTIVE)
 
     user = relationship("User", back_populates="business_user_mappings")
     business = relationship("Business", back_populates="business_user_mappings")
