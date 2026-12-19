@@ -1,4 +1,4 @@
-import { createBrowserRouter, Navigate } from "react-router-dom"
+import { createBrowserRouter } from "react-router-dom"
 import App from "@/App"
 import { ProtectedRoute } from "@/components/auth/ProtectedRoute"
 import {
@@ -22,7 +22,7 @@ import Login from "@/pages/Login"
 import Signup from "@/pages/Signup"
 import SSOCallback from "@/pages/SSOCallback"
 import GetStarted from "@/pages/GetStarted"
-import Profile from "@/pages/Profile"
+import MyBusiness from "@/pages/MyBusiness"
 
 export const router = createBrowserRouter([
   {
@@ -62,10 +62,21 @@ export const router = createBrowserRouter([
               },
               { path: APP_ROUTES.activity.slice(1), element: <Activity /> },
               { path: APP_ROUTES.settings.slice(1), element: <Settings /> },
-              { path: APP_ROUTES.myBusiness.slice(1), element: <ProfileMyBusinessSection /> },
               {
-                path: APP_ROUTES.profile.slice(1), element: <ProfileAccountSection />, 
-              }
+                path: APP_ROUTES.myBusiness.slice(1),
+                element: <MyBusiness />,
+                children: [
+                  { index: true, element: <ProfileMyBusinessSection /> },
+                  {
+                    path: "invites",
+                    element: <ProfileInvitationsSection />,
+                  },
+                ],
+              },
+              {
+                path: APP_ROUTES.profile.slice(1),
+                element: <ProfileAccountSection />,
+              },
             ],
           },
         ],

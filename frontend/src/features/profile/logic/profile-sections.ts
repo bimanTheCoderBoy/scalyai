@@ -1,21 +1,12 @@
 import { APP_ROUTES } from "@/features/layout/logic/app-routes"
+import type { SectionNavItem } from "@/features/profile/logic/my-business-sections"
 
-export const PROFILE_SECTIONS = [
-  { id: "account", label: "Account", to: `${APP_ROUTES.profile}/account` },
+/** Side nav for `/profile` when using nested profile routes. */
+export const PROFILE_SECTIONS: readonly SectionNavItem[] = [
   {
-    id: "my-business",
-    label: "My Business",
-    to: `${APP_ROUTES.profile}/my-business`,
+    id: "account",
+    label: "Account",
+    to: APP_ROUTES.profile,
+    end: true,
   },
-  {
-    id: "invitations",
-    label: "Invitations",
-    to: `${APP_ROUTES.profile}/invitations`,
-    showPendingBadge: true,
-  },
-  // {
-  //   id: "preferences",
-  //   label: "Preferences",
-  //   to: `${APP_ROUTES.profile}/preferences`,
-  // },
-] as const
+]
