@@ -7,6 +7,7 @@ export {
   createBusiness,
   deleteBusiness,
   deleteBusinessMember,
+  exitBusiness,
   getBusinessById,
   getBusinessMembers,
   getBusinessDocumentViewUrl,

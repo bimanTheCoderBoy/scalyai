@@ -87,6 +87,17 @@ export async function deleteBusinessMember(
   )
 }
 
+/** Current user leaves a business they were invited to (soft exit). */
+export async function exitBusiness(businessId: number): Promise<BusinessMember> {
+  return apiRequest(
+    () =>
+      apiClient.post<BusinessMember>(
+        `${BUSINESS_BASE}/${businessId}/members/exit`
+      ),
+    "Failed to leave business"
+  )
+}
+
 
 export async function getBusinessDocumentsForUser(
   businessId: number
