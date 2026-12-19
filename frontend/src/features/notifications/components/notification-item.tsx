@@ -1,7 +1,7 @@
 import { cn } from "cn"
 
 import { Badge } from "@/components/ui/badge"
-import { NotificationInvitationActions } from "@/features/invitations/components/notification-invitation-actions"
+// import { NotificationInvitationActions } from "@/features/invitations/components/notification-invitation-actions"
 import { formatNotificationTime } from "@/features/notifications/logic/notification-utils"
 import type { BusinessInviteReceived } from "@/schemas/invitations"
 import type { InAppNotification } from "@/schemas/notification"
@@ -16,11 +16,8 @@ type Props = {
 /** Single in-app notification row; invitation types include accept/reject actions. */
 export function NotificationItem({
   notification,
-  receivedInvitations,
-  onRefreshReceived,
-  onActionComplete,
 }: Props) {
-  const isInvitation = notification.type === "invitation"
+  // const isInvitation = notification.type === "invitation"
   const isUnread = !notification.is_read
 
   return (
@@ -40,14 +37,6 @@ export function NotificationItem({
         </Badge>
       </div>
 
-      {isInvitation ? (
-        <NotificationInvitationActions
-          notification={notification}
-          receivedInvitations={receivedInvitations}
-          onRefreshReceived={onRefreshReceived}
-          onActionComplete={onActionComplete}
-        />
-      ) : null}
 
       <time
         className="text-[10px] text-muted-foreground/80"
