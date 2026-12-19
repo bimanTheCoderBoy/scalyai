@@ -11,6 +11,7 @@ import {
 import { MAIN_NAV, SECONDARY_NAV } from "@/features/layout/logic"
 import { SidebarNavMenu } from "@/features/layout/components/sidebar-nav-menu"
 import { useWorkspace } from "@/features/workspace/logic/workspace-context"
+import { UserProfile } from "@/features/layout/components/user-profile"
 
 export function AppSidebar() {
   const { memberships, activeBusinessId } = useWorkspace()
@@ -19,15 +20,15 @@ export function AppSidebar() {
 
   return (
     <Sidebar collapsible="icon" variant="inset">
-      <SidebarHeader>
+      <SidebarHeader className="group-data-[collapsible=icon]:items-center group-data-[collapsible=icon]:p-1">
         <Link
           to="/"
-          className="flex items-center gap-2 rounded-md px-2 py-1.5 outline-none ring-sidebar-ring hover:bg-sidebar-accent focus-visible:ring-2"
+          className="flex w-full min-w-0 items-center gap-2 rounded-md px-2 py-1.5 outline-none ring-sidebar-ring hover:bg-sidebar-accent focus-visible:ring-2 group-data-[collapsible=icon]:size-8 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-0"
         >
           <img
             src="/scaly-sidebar.svg"
             alt="ScalyAI logo"
-            className="h-12 w-10 shrink-0 rounded-md object-contain"
+            className="size-8 shrink-0 rounded-md object-contain"
           />
           <span className="truncate text-sm font-semibold tracking-tight group-data-[collapsible=icon]:hidden">
             ScalyAI
@@ -45,13 +46,15 @@ export function AppSidebar() {
         ) : null}
       </SidebarContent>
 
-      <SidebarFooter className="p-2 group-data-[collapsible=icon]:hidden">
-        <p className="px-2 text-xs text-muted-foreground">
+      <SidebarFooter className="p-2">
+        <p className="px-2 text-xs text-muted-foreground group-data-[collapsible=icon]:hidden">
           One Stop Lead Funneling | ScalyAI
         </p>
+
+        <UserProfile variant="sidebar" />
       </SidebarFooter>
 
       <SidebarRail />
     </Sidebar>
-  )
+  );
 }

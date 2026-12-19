@@ -38,7 +38,9 @@ export function SidebarNavMenu({ items, label }: SidebarNavMenuProps) {
                 >
                   <NavLink to={item.href}>
                     <Icon />
-                    <span>{item.title}</span>
+                    <span className="group-data-[collapsible=icon]:hidden">
+                      {item.title}
+                    </span>
                   </NavLink>
                 </SidebarMenuButton>
               </SidebarMenuItem>

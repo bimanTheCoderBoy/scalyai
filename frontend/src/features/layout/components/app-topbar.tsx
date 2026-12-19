@@ -55,7 +55,7 @@ export function AppTopbar() {
       <BusinessSwitcher />
 
       {/* User Profile Component */}
-      <UserProfile />
+      {/* <UserProfile /> */}
     </header>
   )
 }
