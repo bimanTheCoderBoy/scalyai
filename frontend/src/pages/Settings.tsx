@@ -1,4 +1,3 @@
-import { Link } from "react-router-dom"
 import { ThemePreferenceSection } from "@/features/profile/components/theme-preference-section"
 
 export default function Settings() {
