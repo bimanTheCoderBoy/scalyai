@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react"
-import { Link } from "react-router-dom"
 import { Plus } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
@@ -8,11 +7,11 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { BusinessDetailPanel } from "@/features/profile/components/business-detail-panel"
 import { BusinessSummaryCard } from "@/features/profile/components/business-summary-card"
 import { CreateBusinessSheet } from "@/features/workspace/components/create-business-sheet"
-import { APP_ROUTES } from "@/features/layout/logic/app-routes"
 import { useWorkspace } from "@/features/workspace/logic/workspace-context"
 
 /**
- * Full-page business management at `/my-business`: memberships, detail, and create flow.
+ * My Business index: memberships, detail panel, and create-business flow.
+ * Rendered inside `SectionShell` at `/my-business`.
  */
 export function ProfileMyBusinessSection() {
   const {
@@ -72,11 +71,10 @@ export function ProfileMyBusinessSection() {
   }
 
   return (
-    <div className="mx-auto w-full max-w-7xl">
-      <section className="flex flex-col gap-6 pb-4">
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-          <div className="min-w-0">
-            <h1 className="text-xl font-semibold tracking-tight">My business</h1>
+    <section className="flex flex-col gap-6 pb-4">
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+        <div className="min-w-0">
+          <h2 className="text-lg font-semibold tracking-tight">My business</h2>
           <p className="text-sm text-muted-foreground">
             All businesses you belong to. Select one to manage members and
             documents.
@@ -141,6 +139,7 @@ export function ProfileMyBusinessSection() {
                   onSetActive={() => void handleSetActive()}
                   settingActive={switching}
                   onBusinessDeleted={handleBusinessDeleted}
+                  onBusinessExited={handleBusinessDeleted}
                 />
               ) : (
                 <p className="text-sm text-muted-foreground">
@@ -152,12 +151,11 @@ export function ProfileMyBusinessSection() {
         </div>
       )}
 
-        <CreateBusinessSheet
-          open={createOpen}
-          onOpenChange={setCreateOpen}
-          navigateToGetStarted={false}
-        />
-      </section>
-    </div>
+      <CreateBusinessSheet
+        open={createOpen}
+        onOpenChange={setCreateOpen}
+        navigateToGetStarted={false}
+      />
+    </section>
   )
 }

@@ -41,5 +41,8 @@ export function isDashboardPathWithoutBusinessRequirement(pathname: string): boo
   ) {
     return true
   }
-  return pathname.startsWith(`${APP_ROUTES.profile}/`)
+  return (
+    pathname.startsWith(`${APP_ROUTES.profile}/`) ||
+    pathname.startsWith(`${APP_ROUTES.myBusiness}/`)
+  )
 }
