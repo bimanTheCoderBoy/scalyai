@@ -1,5 +1,5 @@
 import { useClerk, useUser } from "@clerk/react"
-import { UserRound, LogOut, Settings } from "lucide-react"
+import { Building, LogOut, Settings, UserRound } from "lucide-react"
 import { Link } from "react-router-dom"
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
@@ -20,6 +20,7 @@ import {
 } from "@/components/ui/tooltip"
 import { APP_ROUTES } from "@/features/layout/logic"
 
+/** Two-letter avatar fallback from display name or email. */
 function userInitials(
   name: string | null | undefined,
   email: string | undefined
@@ -37,6 +38,7 @@ function userInitials(
   return "SA"
 }
 
+/** Top-bar account menu: profile, business, settings, and sign out. */
 export function UserProfile() {
   const { user } = useUser()
   const { signOut } = useClerk()
@@ -99,6 +101,14 @@ export function UserProfile() {
             <Link to={APP_ROUTES.profile} className="cursor-pointer">
               <UserRound className="size-4" />
               User Profile
+            </Link>
+          </DropdownMenuItem>
+
+          {/* My Business */}
+          <DropdownMenuItem asChild>
+            <Link to={APP_ROUTES.myBusiness} className="cursor-pointer">
+              <Building className="size-4" />
+              My Business
             </Link>
           </DropdownMenuItem>
 

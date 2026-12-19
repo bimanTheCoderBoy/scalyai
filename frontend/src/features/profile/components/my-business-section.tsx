@@ -11,6 +11,9 @@ import { CreateBusinessSheet } from "@/features/workspace/components/create-busi
 import { APP_ROUTES } from "@/features/layout/logic/app-routes"
 import { useWorkspace } from "@/features/workspace/logic/workspace-context"
 
+/**
+ * Full-page business management at `/my-business`: memberships, detail, and create flow.
+ */
 export function ProfileMyBusinessSection() {
   const {
     status,
@@ -69,19 +72,14 @@ export function ProfileMyBusinessSection() {
   }
 
   return (
-    <section className="flex flex-col gap-6 pb-4">
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-        <div className="min-w-0">
-          <h2 className="text-lg font-semibold tracking-tight">My business</h2>
+    <div className="mx-auto w-full max-w-7xl">
+      <section className="flex flex-col gap-6 pb-4">
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+          <div className="min-w-0">
+            <h1 className="text-xl font-semibold tracking-tight">My business</h1>
           <p className="text-sm text-muted-foreground">
             All businesses you belong to. Select one to manage members and
-            documents.{" "}
-            <Link
-              to={`${APP_ROUTES.profile}/invitations`}
-              className="text-primary underline-offset-4 hover:underline"
-            >
-              View invitations
-            </Link>
+            documents.
           </p>
         </div>
         <Button
@@ -154,11 +152,12 @@ export function ProfileMyBusinessSection() {
         </div>
       )}
 
-      <CreateBusinessSheet
-        open={createOpen}
-        onOpenChange={setCreateOpen}
-        navigateToGetStarted={false}
-      />
-    </section>
+        <CreateBusinessSheet
+          open={createOpen}
+          onOpenChange={setCreateOpen}
+          navigateToGetStarted={false}
+        />
+      </section>
+    </div>
   )
 }

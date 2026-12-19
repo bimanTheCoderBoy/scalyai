@@ -62,17 +62,9 @@ export const router = createBrowserRouter([
               },
               { path: APP_ROUTES.activity.slice(1), element: <Activity /> },
               { path: APP_ROUTES.settings.slice(1), element: <Settings /> },
+              { path: APP_ROUTES.myBusiness.slice(1), element: <ProfileMyBusinessSection /> },
               {
-                path: APP_ROUTES.profile.slice(1), element: <Profile />, 
-                children: [
-                  { index: true, element: <Navigate to="my-business" replace /> },
-                  { path: "account", element: <ProfileAccountSection /> },
-                  { path: "my-business", element: <ProfileMyBusinessSection /> },
-                  {
-                    path: "invitations",
-                    element: <ProfileInvitationsSection />,
-                  },
-                ],
+                path: APP_ROUTES.profile.slice(1), element: <ProfileAccountSection />, 
               }
             ],
           },
