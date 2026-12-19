@@ -11,21 +11,26 @@ redis_client: Redis | None = None
 redis_sse_client: Redis | None = None
 
 
-def _pool_kwargs() -> dict:
-    port = redis_config.REDIS_PORT
-    return {
-        "host": redis_config.REDIS_HOST,
-        "port": int(port) if port else 6379,
-        "db": int(redis_config.REDIS_DB) if redis_config.REDIS_DB else 0,
-        "decode_responses": True,
-    }
+def _require_redis_url() -> str:
+    url = redis_config.REDIS_URL
+    if not url:
+        raise RuntimeError("REDIS_URL is not set")
+    return url
+
+
+def _make_pool(max_connections: int) -> ConnectionPool:
+    return ConnectionPool.from_url(
+        _require_redis_url(),
+        decode_responses=True,
+        max_connections=max_connections,
+    )
 
 
 async def init_redis() -> None:
     global redis_pool, redis_client
 
     logger.info("Initializing Redis connection pool...")
-    redis_pool = ConnectionPool(**_pool_kwargs(), max_connections=20)
+    redis_pool = _make_pool(max_connections=20)
     redis_client = Redis(connection_pool=redis_pool)
     logger.info("Redis connection pool initialized successfully...")
 
@@ -34,7 +39,7 @@ async def init_redis_sse() -> None:
     global redis_sse_pool, redis_sse_client
 
     logger.info("Initializing Redis SSE connection pool...")
-    redis_sse_pool = ConnectionPool(**_pool_kwargs(), max_connections=10)
+    redis_sse_pool = _make_pool(max_connections=10)
     redis_sse_client = Redis(connection_pool=redis_sse_pool)
     logger.info("Redis SSE connection pool initialized successfully...")
 

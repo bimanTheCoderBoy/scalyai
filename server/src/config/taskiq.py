@@ -24,6 +24,15 @@ logger = get_scaly_logger(name=__name__)
 #         await db.close()
 #         logger.info("TaskIQ broker shut down successfully...")
 
+if not taskiq_config.TASKIQ_BROKER_URL:
+    raise RuntimeError(
+        "TASKIQ_BROKER_URL or REDIS_URL must be set for the TaskIQ broker"
+    )
+if not taskiq_config.TASKIQ_RESULT_BACKEND:
+    raise RuntimeError(
+        "TASKIQ_RESULT_BACKEND or REDIS_URL must be set for TaskIQ results"
+    )
+
 result_backend = RedisAsyncResultBackend(
     redis_url=taskiq_config.TASKIQ_RESULT_BACKEND,
     keep_results=True,
