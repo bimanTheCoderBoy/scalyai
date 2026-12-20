@@ -11,10 +11,8 @@ class DatabaseConfig:
 
 
 class RedisConfig:
-    def __init__(self):
-        self.REDIS_PORT = os.getenv("REDIS_PORT", "")
-        self.REDIS_DB = os.getenv("REDIS_DB", "")
-        self.REDIS_HOST = os.getenv("REDIS_HOST", "")
+    def __init__(self) -> None:
+        self.REDIS_URL = os.getenv("REDIS_URL", "").strip()
 
 
 class ClerkConfig:
@@ -35,10 +33,15 @@ class SecurityConfig:
 
 
 class TaskIQConfig:
-    def __init__(self):
-        self.TASKIQ_BROKER_URL = os.getenv("TASKIQ_BROKER_URL", "")
-        self.TASKIQ_RESULT_BACKEND = os.getenv("TASKIQ_RESULT_BACKEND", "")
-        self.TASKIQ_BACKEND_TTL=int(os.getenv("TASKIQ_BACKEND_TTL", "3600"))
+    def __init__(self, redis_url: str = "") -> None:
+        fallback = redis_url or os.getenv("REDIS_URL", "").strip()
+        self.TASKIQ_BROKER_URL = (
+            os.getenv("TASKIQ_BROKER_URL", "").strip() or fallback
+        )
+        self.TASKIQ_RESULT_BACKEND = (
+            os.getenv("TASKIQ_RESULT_BACKEND", "").strip() or fallback
+        )
+        self.TASKIQ_BACKEND_TTL = int(os.getenv("TASKIQ_BACKEND_TTL", "3600"))
 
 
 class CloudinaryConfig:
@@ -87,6 +90,6 @@ database_config = DatabaseConfig()
 redis_config = RedisConfig()
 clerk_config = ClerkConfig()
 security_config = SecurityConfig()
-taskiq_config = TaskIQConfig()
+taskiq_config = TaskIQConfig(redis_url=redis_config.REDIS_URL)
 cloudinary_config = CloudinaryConfig()
 storage_config = StorageConfig()
