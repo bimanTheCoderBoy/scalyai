@@ -1,9 +1,8 @@
+
 import { Loader2 } from "lucide-react"
-import { Link } from "react-router-dom"
 
 import { Button } from "@/components/ui/button"
 import { ScrollArea } from "@/components/ui/scroll-area"
-import { APP_ROUTES } from "@/features/layout/logic/app-routes"
 import { useReceivedInvitations } from "@/features/invitations/logic/use-received-invitations"
 import { NotificationItem } from "@/features/notifications/components/notification-item"
 import { useNotifications } from "@/features/notifications/logic"
@@ -19,6 +18,7 @@ export function NotificationList() {
     loadMore,
     isLoadingMore,
   } = useNotifications()
+
   const received = useReceivedInvitations()
 
   if (status === "loading" || status === "idle") {
@@ -50,9 +50,9 @@ export function NotificationList() {
   }
 
   return (
-    <>
-      <ScrollArea className="max-h-80">
-        <ul>
+    <div className="flex flex-col min-h-0">
+      <ScrollArea className="h-80 w-full overscroll-contain">
+        <ul className="flex flex-col pb-1">
           {notifications.map((n) => (
             <NotificationItem
               key={n.id}
@@ -65,8 +65,8 @@ export function NotificationList() {
         </ul>
       </ScrollArea>
 
-      {hasMore ? (
-        <div className="border-t px-3 py-2">
+      {hasMore && (
+        <div className="shrink-0 border-t px-3 py-2">
           <Button
             variant="ghost"
             size="sm"
@@ -84,16 +84,7 @@ export function NotificationList() {
             )}
           </Button>
         </div>
-      ) : null}
-
-      <div className="border-t px-3 py-2">
-        <Link
-          to={`${APP_ROUTES.profile}/invitations`}
-          className="text-xs font-medium text-primary underline-offset-4 hover:underline"
-        >
-          View all invitations
-        </Link>
-      </div>
-    </>
+      )}
+    </div>
   )
 }

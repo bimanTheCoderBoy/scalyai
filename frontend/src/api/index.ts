@@ -7,6 +7,7 @@ export {
   createBusiness,
   deleteBusiness,
   deleteBusinessMember,
+  exitBusiness,
   getBusinessById,
   getBusinessMembers,
   getBusinessDocumentViewUrl,
@@ -21,6 +22,7 @@ export { getMe, getMyBusinesses, patchMe } from "@/api/me"
 
 export {
   completeUploadSession,
+  confirmUploadSlot,
   createUploadSession,
   transferUploadSlot,
   uploadBusinessDocument,

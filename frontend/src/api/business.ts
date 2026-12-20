@@ -87,6 +87,17 @@ export async function deleteBusinessMember(
   )
 }
 
+/** Current user leaves a business they were invited to (soft exit). */
+export async function exitBusiness(businessId: number): Promise<BusinessMember> {
+  return apiRequest(
+    () =>
+      apiClient.post<BusinessMember>(
+        `${BUSINESS_BASE}/${businessId}/members/exit`
+      ),
+    "Failed to leave business"
+  )
+}
+
 
 export async function getBusinessDocumentsForUser(
   businessId: number
@@ -105,17 +116,26 @@ export async function getBusinessDocumentsForUser(
   }
 }
 
-/** Open PDF bytes via GET /files/{object_key} (not the document metadata API). */
+/**
+ * URL to open the PDF in the browser.
+ * Prefer server `file_url` (local or Cloudinary); fall back to /files/ for legacy rows.
+ */
 export function getBusinessDocumentViewUrl(doc: BusinessDocument): string {
-  const base = FASTAPI_URL.replace(/\/$/, "")
-  if (doc.storage_public_id?.trim()) {
-    const objectPath = doc.storage_public_id
-      .split("/")
-      .map((segment) => encodeURIComponent(segment))
-      .join("/")
-    return `${base}/files/${objectPath}`
+  if (doc.file_url?.trim()) {
+    return doc.file_url
   }
-  return doc.file_url
+
+  const base = FASTAPI_URL.replace(/\/$/, "")
+  const objectKey = doc.storage_public_id?.trim()
+  if (!objectKey) {
+    throw new Error("Document has no view URL")
+  }
+
+  const objectPath = objectKey
+    .split("/")
+    .map((segment) => encodeURIComponent(segment))
+    .join("/")
+  return `${base}/files/${objectPath}`
 }
 
 export async function deleteBusinessDocument(

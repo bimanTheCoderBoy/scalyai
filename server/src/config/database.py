@@ -39,6 +39,7 @@ class Database:
                         pool_timeout=30,
                         pool_recycle=1800,
                         pool_pre_ping=True,
+                        # connect_args={"ssl": "require"}
                     )
                     logger.info("Database engine created.")
         return self._engine

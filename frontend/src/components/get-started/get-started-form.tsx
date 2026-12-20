@@ -1,5 +1,6 @@
 import * as React from "react"
 import { ArrowRight, Loader2 } from "lucide-react"
+import { useNavigate } from "react-router-dom"
 import { toast } from "sonner"
 
 import { uploadBusinessDocuments } from "@/api/upload"
@@ -12,6 +13,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
+import { APP_ROUTES } from "@/features/layout/logic/app-routes"
 import { requireActiveBusinessId } from "@/features/upload/logic"
 import { useWorkspace } from "@/features/workspace/logic/workspace-context"
 import { createEmptyBusinessContext } from "@/types/business-context"
@@ -20,7 +22,11 @@ import { useGetStarted } from "./get-started-context"
 import { mergeBusinessContext } from "./merge-business-context"
 import { StepUpload } from "./step-upload"
 
+/**
+ * Onboarding upload step: uploads PDFs, extracts business context, then routes to the dashboard.
+ */
 function GetStartedForm() {
+  const navigate = useNavigate()
   const { setPhase, setData, setUploadedDocuments } = useGetStarted()
   const { activeBusinessId, status } = useWorkspace()
   const [files, setFiles] = React.useState<File[]>([])
@@ -63,7 +69,7 @@ function GetStartedForm() {
 
       setData(mergedContext)
       toast.success("Information extracted successfully")
-      setPhase("form")
+      navigate(APP_ROUTES.dashboard, { replace: true })
     } catch (error) {
       const message =
         error instanceof Error
@@ -77,7 +83,7 @@ function GetStartedForm() {
   }
 
   return (
-    <Card className="overflow-hidden">
+    <Card className="flex max-h-[calc(100svh-7rem)] flex-col overflow-hidden">
       <CardHeader>
         <CardTitle>Upload your files</CardTitle>
         <CardDescription>
@@ -86,7 +92,7 @@ function GetStartedForm() {
         </CardDescription>
       </CardHeader>
 
-      <CardContent className="pt-1 pb-2">
+      <CardContent className="min-h-0 shrink pt-1 pb-2">
         <StepUpload files={files} onFilesChange={setFiles} />
       </CardContent>
 
@@ -103,7 +109,7 @@ function GetStartedForm() {
           {uploading ? (
             <>
               <Loader2 data-icon="inline-start" className="animate-spin" />
-              Uploading
+              Processing…
             </>
           ) : (
             <>

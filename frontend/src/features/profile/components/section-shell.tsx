@@ -1,27 +1,41 @@
-// features/profile/components/profile-shell.tsx
+
 import { NavLink, Outlet } from "react-router-dom"
 
 import { Badge } from "@/components/ui/badge"
+import { ScrollArea } from "@/components/ui/scroll-area"
 import { usePendingReceivedCount } from "@/features/invitations/logic/use-pending-received-count"
-import { PROFILE_SECTIONS } from "@/features/profile/logic/profile-sections"
+import type { SectionNavItem } from "@/features/profile/logic/my-business-sections"
 import { cn } from "@/lib/utils"
 
-/** Profile layout: section nav stays fixed; only the active section scrolls. */
-export function ProfileShell() {
-  const { count: pendingReceivedCount } = usePendingReceivedCount(true)
+type SectionShellProps = {
+  /** Route targets and labels rendered in the left column. */
+  sections: readonly SectionNavItem[]
+  /** Accessible name for the section nav (e.g. "My Business sections"). */
+  navAriaLabel: string
+}
+
+/**
+ * Two-column layout: fixed section links on the left, scrollable child route on the right.
+ * Uses shadcn ScrollArea for custom scrollbar styling.
+ */
+export function SectionShell({
+  sections,
+  navAriaLabel,
+}: SectionShellProps) {
+  const showPendingBadge = sections.some((s) => s.showPendingBadge)
+  const { count: pendingReceivedCount } =
+    usePendingReceivedCount(showPendingBadge)
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-hidden md:flex-row md:gap-0">
       <aside className="w-full shrink-0 md:w-50 md:pr-4 md:-ml-0.5">
         <nav
           className="flex flex-col gap-1 md:sticky md:top-0"
-          aria-label="Profile sections"
+          aria-label={navAriaLabel}
         >
-          {PROFILE_SECTIONS.map((section) => {
+          {sections.map((section) => {
             const badge =
-              "showPendingBadge" in section &&
-              section.showPendingBadge &&
-              pendingReceivedCount > 0
+              section.showPendingBadge && pendingReceivedCount > 0
                 ? pendingReceivedCount
                 : null
 
@@ -29,6 +43,7 @@ export function ProfileShell() {
               <NavLink
                 key={section.id}
                 to={section.to}
+                end={section.end}
                 className={({ isActive }) =>
                   cn(
                     "flex items-center justify-between gap-2 rounded-md px-1 py-2 text-sm font-medium transition-colors",
@@ -52,10 +67,15 @@ export function ProfileShell() {
           })}
         </nav>
       </aside>
-      <div className="hidden w-px shrink-0 bg-border md:block" aria-hidden />
-      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain md:pl-2">
+
+      <div
+        className="hidden w-px shrink-0 bg-border md:block"
+        aria-hidden="true"
+      />
+
+      <ScrollArea className="min-h-0 min-w-0 flex-1 overscroll-contain md:pl-2 md:pr-1">
         <Outlet />
-      </div>
+      </ScrollArea>
     </div>
   )
 }

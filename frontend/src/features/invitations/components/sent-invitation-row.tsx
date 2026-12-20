@@ -36,7 +36,7 @@ export function SentInvitationRow({ invitation }: Props) {
           </Badge>
         </div>
       </div>
-      <div className="flex items-start sm:justify-end">
+      <div className="flex items-start sm:justify-end sm:pr-0.5">
         <InvitationStatusBadge status={invitation.status} />
       </div>
     </li>

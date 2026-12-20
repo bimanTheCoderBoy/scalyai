@@ -1,4 +1,26 @@
-import type { InAppNotification } from "@/schemas/notification"
+import { APP_ROUTES } from "@/features/layout/logic/app-routes"
+import type { InAppNotification, NotificationType } from "@/schemas/notification"
+
+const INVITATION_NOTIFICATION_TYPES = new Set<NotificationType>([
+  "invitation",
+  "invitation_accepted",
+  "invitation_rejected",
+  "invitation_cancelled",
+])
+
+/**
+ * Whether the notification type is invitation-related (rows link to My Business → Invitations).
+ *
+ * @param type - Server `NotificationType` on the in-app notification.
+ */
+export function isInvitationNotification(type: NotificationType): boolean {
+  return INVITATION_NOTIFICATION_TYPES.has(type)
+}
+
+/** Client route for the invitations section (`/my-business/invites`). */
+export function notificationInvitesPath(): string {
+  return `${APP_ROUTES.myBusiness}/invites`
+}
 
 /** Newest first — API orders by `created_at DESC`; keep sort for SSE merges. */
 export function sortNotificationsNewestFirst(

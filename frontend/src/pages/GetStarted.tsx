@@ -16,7 +16,7 @@ function PhaseRouter() {
 
 export default function GetStarted() {
   return (
-    <div className="w-full max-w-xl">
+    <div className="flex w-full max-w-xl min-h-0 max-h-full flex-col">
         <GetStartedProvider>
           <PhaseRouter />
         </GetStartedProvider>

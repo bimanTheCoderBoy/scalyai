@@ -9,7 +9,6 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip"
 import { getNavItemForPath } from "@/features/layout/logic"
-import { UserProfile } from "@/features/layout/components/user-profile"
 import { NotificationBell } from "@/features/notifications/components"
 import { BusinessSwitcher } from "@/features/workspace/components"
 
@@ -55,7 +54,7 @@ export function AppTopbar() {
       <BusinessSwitcher />
 
       {/* User Profile Component */}
-      <UserProfile />
+      {/* <UserProfile /> */}
     </header>
   )
 }

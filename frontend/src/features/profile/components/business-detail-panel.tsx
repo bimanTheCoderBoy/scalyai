@@ -10,12 +10,15 @@ import { Badge } from "@/components/ui/badge"
 import { Separator } from "@/components/ui/separator"
 import { BusinessMemberRow } from "@/features/profile/components/business-member-row"
 import { EditBusinessSheet } from "@/features/profile/components/edit-business-sheet"
-import { canManageBusiness } from "@/features/profile/logic/business-access"
+import { ExitBusinessSection } from "@/features/profile/components/exit-business-section"
+import {
+  canExitBusiness,
+  canManageBusiness,
+} from "@/features/profile/logic/business-access"
 import { useSelectedBusinessDetail } from "@/features/profile/logic/use-selected-business-detail"
 import { useWorkspace } from "@/features/workspace/logic/workspace-context"
 import type { BusinessMembership } from "@/schemas/business"
 import { BusinessDocumentRow } from "@/features/profile/components/business-document-row"
-import { BusinessPendingInvitations } from "@/features/invitations/components/business-pending-invitations"
 import { ConfirmDialog } from "@/components/confirm-dialog"
 function formatDate(iso: string) {
   try {
@@ -34,6 +37,8 @@ type Props = {
   onSetActive: () => void
   settingActive?: boolean
   onBusinessDeleted?: (businessId: number) => void
+  /** Fired when the current user leaves via exit (same workspace refresh as delete). */
+  onBusinessExited?: (businessId: number) => void
 }
 
 export function BusinessDetailPanel({
@@ -42,6 +47,7 @@ export function BusinessDetailPanel({
   onSetActive,
   settingActive,
   onBusinessDeleted,
+  onBusinessExited,
 }: Props) {
   const { user } = useWorkspace()
   const detail = useSelectedBusinessDetail(membership.id)
@@ -50,6 +56,7 @@ export function BusinessDetailPanel({
   const [ deleteConfirmOpen, setDeleteConfirmOpen ] = useState(false)
 
   const canManage = canManageBusiness(membership.role)
+  const canExit = canExitBusiness(membership.role)
 
   if (detail.status === "loading") {
     return (
@@ -166,13 +173,6 @@ export function BusinessDetailPanel({
           </ul>
         )}
 
-        <div className="mt-4">
-          <BusinessPendingInvitations
-            businessId={business.id}
-            businessName={business.name}
-            canManage={canManage}
-          />
-        </div>
       </div>
 
       <div>
@@ -198,6 +198,14 @@ export function BusinessDetailPanel({
           </ul>
         )}
       </div>
+
+      {canExit ? (
+        <ExitBusinessSection
+          businessId={business.id}
+          businessName={business.name}
+          onExited={onBusinessExited}
+        />
+      ) : null}
 
       {canManage ? (
         <div className="flex flex-col gap-3">

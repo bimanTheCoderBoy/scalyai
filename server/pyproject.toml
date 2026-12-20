@@ -20,6 +20,7 @@ dependencies = [
     "taskiq-redis>=1.2.3",
     "uvicorn>=0.34.0",
     "alembic>=1.20.1",
+    "psycopg2>=2.9.13",
 ]
 
 [project.optional-dependencies]

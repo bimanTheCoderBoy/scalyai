@@ -1,4 +1,4 @@
-import { createBrowserRouter, Navigate } from "react-router-dom"
+import { createBrowserRouter } from "react-router-dom"
 import App from "@/App"
 import { ProtectedRoute } from "@/components/auth/ProtectedRoute"
 import {
@@ -9,7 +9,6 @@ import {
   ProfileAccountSection,
   ProfileInvitationsSection,
   ProfileMyBusinessSection,
-  ProfilePreferencesSection,
 } from "@/features/profile/"
 
 import { APP_ROUTES, AUTH_ROUTES } from "@/features/layout/logic"
@@ -23,7 +22,7 @@ import Login from "@/pages/Login"
 import Signup from "@/pages/Signup"
 import SSOCallback from "@/pages/SSOCallback"
 import GetStarted from "@/pages/GetStarted"
-import Profile from "@/pages/Profile"
+import MyBusiness from "@/pages/MyBusiness"
 
 export const router = createBrowserRouter([
   {
@@ -64,18 +63,20 @@ export const router = createBrowserRouter([
               { path: APP_ROUTES.activity.slice(1), element: <Activity /> },
               { path: APP_ROUTES.settings.slice(1), element: <Settings /> },
               {
-                path: APP_ROUTES.profile.slice(1), element: <Profile />, 
+                path: APP_ROUTES.myBusiness.slice(1),
+                element: <MyBusiness />,
                 children: [
-                  { index: true, element: <Navigate to="my-business" replace /> },
-                  { path: "account", element: <ProfileAccountSection /> },
-                  { path: "my-business", element: <ProfileMyBusinessSection /> },
+                  { index: true, element: <ProfileMyBusinessSection /> },
                   {
-                    path: "invitations",
+                    path: "invites",
                     element: <ProfileInvitationsSection />,
                   },
-                  { path: "preferences", element: <ProfilePreferencesSection /> },
                 ],
-              }
+              },
+              {
+                path: APP_ROUTES.profile.slice(1),
+                element: <ProfileAccountSection />,
+              },
             ],
           },
         ],

@@ -29,12 +29,12 @@ export const MAIN_NAV: readonly NavItem[] = [
     icon: "Activity",
     description: "Recent workspace activity",
   },
-  {
-    title: "Settings",
-    href: APP_ROUTES.settings,
-    icon: "Settings",
-    description: "Workspace and account settings",
-  },
+  // {
+  //   title: "Settings",
+  //   href: APP_ROUTES.settings,
+  //   icon: "Settings",
+  //   description: "Workspace and account settings",
+  // },
 ] as const
 
 /**
